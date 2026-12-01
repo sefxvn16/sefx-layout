@@ -1,6 +1,6 @@
 ---
 name: sefx-layout
-description: 'Quy định cấu trúc thư mục, danh mục file, ngưỡng kích thước, mã nguồn độc lập, file đa ngôn ngữ và dọn _backup để AI đọc ít mà đủ. Dùng khi dựng dự án, tạo file hoặc thư mục, thêm tài liệu hoặc ngôn ngữ, file quá dài, rà soát cấu trúc repo, dọn backup. Không dùng cho dự án đơn giản (script, prototype, dùng một lần) hay thư mục skill, plugin.'
+description: 'Quy định cấu trúc thư mục, danh mục file đóng, ngưỡng kích thước, mã nguồn độc lập, tách file đa ngôn ngữ và dọn _backup quá 30 ngày, để AI tìm đúng file và đọc ít mà đủ. Dùng khi dựng dự án, tạo file hoặc thư mục, thêm tài liệu hoặc ngôn ngữ, file quá dài, rà soát cấu trúc repo, dọn backup; kể cả khi chỉ nói "sắp xếp lại dự án". Không dùng cho dự án đơn giản (script, prototype, dùng một lần), thư mục skill hay plugin, viết nội dung kế hoạch hoặc instruction, hay kiến trúc code bên trong mã nguồn.'
 ---
 
 # sefx-layout
