@@ -2,12 +2,13 @@
 """Read-only layout check for a project, per the sefx-layout skill.
 
 Reports oversized files, references escaping the source folder, links,
-orphan docs, broken relative links, root entries missing from PROJECT_MAP.md,
+orphan design docs, broken relative links, root entries missing from PROJECT_MAP.md,
+an oversized open-items ledger, unsettled wording in design docs,
 crowded or deep folders, and backups older than the retention period.
 Never modifies or deletes anything.
 
 Usage:
-  python check_layout.py <root> --src <dir> [--src <dir>] [--docs <dir>]
+  python check_layout.py <root> --src <dir> [--src <dir>] [--design <dir>]
                          [--refs <dir>] [--base-lang en] [--mode warn|fail]
                          [--backup-days 30] [--allow <file>]
 """
@@ -39,6 +40,8 @@ DIR_MAX_DEPTH = 4
 GENERATED_HEAD_LINES = 5
 BACKUP_DIR = "_backup"
 SANDBOX_DIR = ".sandbox"
+LEDGER_NAME = "open"
+LEDGER_MAX_ITEMS = 20
 
 DOC_EXT = {".md", ".txt", ".rst"}
 CODE_EXT = {
@@ -66,6 +69,8 @@ RE_CODE_PATH = re.compile(r"`([^`\s]+\.md)`")
 RE_ABS_PATH = re.compile(r"(?<![A-Za-z0-9])([A-Za-z]:[\\/][^\s\"'<>`)]*|/(?:Users|home)/[^\s\"'<>`)]+)")
 RE_PARENT_TOKEN = re.compile(r"[^\s\"'<>`()=,;]*\.\.[\\/][^\s\"'<>`()=,;]*")
 PLACEHOLDER = set("{}<>$*~")
+RE_LEDGER_ITEM = re.compile(r"^#{2,4}\s+O-\d+\b", re.M)
+RE_UNSETTLED = re.compile(r"giả định|chưa chốt|\bTBD\b", re.I)
 
 
 class Report:
@@ -266,6 +271,29 @@ def check_links(root: Path, docs: list[Path], allow: list[str], rep: Report) -> 
         rep.error("orphan", rel(root, p), "not reachable from AGENTS.md, CLAUDE.md, README.md or PROJECT_MAP.md")
 
 
+def is_ledger(p: Path, base: Path) -> bool:
+    r = p.resolve().relative_to(base.resolve()).parts
+    return r == (LEDGER_NAME + ".md",) or (len(r) == 2 and r[0] == LEDGER_NAME and p.suffix.lower() == ".md")
+
+
+def check_ledger(root: Path, design: list[Path], allow: list[str], rep: Report) -> None:
+    for base in design:
+        items = 0
+        for p in walk(base, allow, {BACKUP_DIR, SANDBOX_DIR}):
+            if p.suffix.lower() != ".md" or p.name.lower() == "readme.md":
+                continue
+            text = read_text(p) or ""
+            if is_ledger(p, base):
+                items += len(RE_LEDGER_ITEM.findall(text))
+                continue
+            for i, line in enumerate(text.splitlines(), 1):
+                m = RE_UNSETTLED.search(line)
+                if m:
+                    rep.warn("unsettled", f"{rel(root, p)}:{i}", f"'{m.group(0)}' in a settled design file; move to {LEDGER_NAME}.md if not settled")
+        if items > LEDGER_MAX_ITEMS:
+            rep.warn("ledger", rel(root, base), f"{items} open items; limit {LEDGER_MAX_ITEMS}. Ask the user to settle or drop them")
+
+
 def check_root(root: Path, rep: Report) -> None:
     pm = root / "PROJECT_MAP.md"
     if not pm.is_file():
@@ -346,7 +374,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Read-only project layout check")
     ap.add_argument("root")
     ap.add_argument("--src", action="append", default=[], help="source folder, relative to root")
-    ap.add_argument("--docs", action="append", default=[], help="docs folder for orphan check")
+    ap.add_argument("--design", "--docs", dest="design", action="append", default=[],
+                    help="settled design folder: orphan and open-items checks (--docs is the old name)")
     ap.add_argument("--refs", action="append", default=[], help="reference folder: size over limit is a warning")
     ap.add_argument("--base-lang", default="en", help="base language code for locale key parity")
     ap.add_argument("--mode", choices=("warn", "fail"), default="warn")
@@ -359,8 +388,8 @@ def main() -> int:
     if not root.is_dir():
         print(f"error: {root} is not a folder", file=sys.stderr)
         return 2
-    srcs, docs, refs = ([root / x for x in xs] for xs in (a.src, a.docs, a.refs))
-    missing = [rel(root, x) for x in srcs + docs + refs if not x.is_dir()]
+    srcs, design, refs = ([root / x for x in xs] for xs in (a.src, a.design, a.refs))
+    missing = [rel(root, x) for x in srcs + design + refs if not x.is_dir()]
     if missing:
         print(f"error: folder not found: {', '.join(missing)}", file=sys.stderr)
         return 2
@@ -375,7 +404,8 @@ def main() -> int:
     check_source(root, srcs, allow, rep)
     locale_check.run(srcs, a.base_lang, CODE_EXT, SKIP_DIRS | VENDOR_DIRS | {BACKUP_DIR, SANDBOX_DIR},
                      rep, lambda q: rel(root, q))
-    check_links(root, docs, allow, rep)
+    check_links(root, design, allow, rep)
+    check_ledger(root, design, allow, rep)
     check_shape(root, allow, rep)
     check_backups(root, a.backup_days, rep)
 
@@ -385,8 +415,8 @@ def main() -> int:
             print(it)
     if not srcs:
         print("note: no --src given, source checks skipped")
-    if not docs:
-        print("note: no --docs given, orphan check skipped")
+    if not design:
+        print("note: no --design given, orphan and open-items checks skipped")
     return 1 if a.mode == "fail" and rep.errors else 0
 
 

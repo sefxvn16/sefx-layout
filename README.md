@@ -10,10 +10,12 @@ Skill viết bằng tiếng Việt, dùng cho dự án mức trung bình (dùng 
 - File nằm rải rác, AI phải dò cả cây thư mục mới biết đọc gì.
 - Mã nguồn trỏ ra ngoài thư mục của nó, copy sang máy khác là hỏng.
 - Bản sao lưu `_backup` chất đống không ai dọn.
+- AI lấy giả định của chính nó làm quyết định, người dùng khó kiểm lại điều gì đã chốt.
 
 ## Tính năng
 
-- **Cấu trúc gốc theo vai trò:** mã nguồn, tài liệu có thẩm quyền (`docs/`), tài liệu tham khảo (`refs/`), sao lưu (`_backup/`), file tạm (`.sandbox/`). Tên thật khai trong `PROJECT_MAP.md`.
+- **Cấu trúc gốc theo vai trò:** mã nguồn, thiết kế đã chốt (`design/`, chia theo chủ đề như gameplay, cốt truyện, UI/UX, thương hiệu, công nghệ), tài liệu tham khảo và bản nháp (`refs/`), sao lưu (`_backup/`), file tạm (`.sandbox/`). Tên thật khai trong `PROJECT_MAP.md`.
+- **Tách đã chốt khỏi giả định:** `design/` chỉ chứa nội dung người dùng đã nói rõ là chốt; giả định của AI ghi vào sổ `design/open.md`, phân loại nhẹ/nặng theo chi phí hoàn tác. AI xin chốt trước khi dựng lên giả định nặng, khi giả định chồng giả định, cuối mỗi chặng, hoặc khi sổ quá 20 mục.
 - **`PROJECT_MAP.md` là danh mục đóng:** file không có trong danh mục thì không được tạo khi chưa duyệt.
 - **Chỉ mục "Đọc khi nào":** bảng "tình huống → file cần đọc", không có file tài liệu mồ côi.
 - **Mã nguồn độc lập:** cấm `../` vượt ra ngoài, đường dẫn tuyệt đối, symlink; file cần dùng thì copy vào `vendor/`.
@@ -51,10 +53,10 @@ Ví dụ câu lệnh:
 Chạy script kiểm tra bằng tay:
 
 ```powershell
-python "$env:USERPROFILE\.claude\skills\sefx-layout\scripts\check_layout.py" . --src app --docs docs --refs refs
+python "$env:USERPROFILE\.claude\skills\sefx-layout\scripts\check_layout.py" . --src app --design design --refs refs
 ```
 
-- `--src`, `--docs`, `--refs`: thư mục mã nguồn, tài liệu, tham khảo; lặp lại được.
+- `--src`, `--design`, `--refs`: thư mục mã nguồn, thiết kế, tham khảo; lặp lại được. `--docs` là tên cũ của `--design`.
 - `--mode fail`: trả mã thoát 1 khi có lỗi cứng, dùng được trong CI.
 - `--allow <file>`: danh sách mẫu đường dẫn được bỏ qua, mỗi dòng một mẫu.
 - `--backup-days`: số ngày giữ backup, mặc định 30.

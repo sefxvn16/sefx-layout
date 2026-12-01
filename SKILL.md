@@ -1,6 +1,6 @@
 ---
 name: sefx-layout
-description: 'Quy định cấu trúc thư mục, danh mục file đóng, ngưỡng kích thước, mã nguồn độc lập, tách file đa ngôn ngữ và dọn _backup quá 30 ngày, để AI tìm đúng file và đọc ít mà đủ. Dùng khi dựng dự án, tạo file hoặc thư mục, thêm tài liệu hoặc ngôn ngữ, file quá dài, rà soát cấu trúc repo, dọn backup; kể cả khi chỉ nói "sắp xếp lại dự án". Không dùng cho dự án đơn giản (script, prototype, dùng một lần), thư mục skill hay plugin, viết nội dung kế hoạch hoặc instruction, hay kiến trúc code bên trong mã nguồn.'
+description: 'Quy định cấu trúc thư mục, danh mục file đóng, ngưỡng kích thước, mã nguồn độc lập, tách thiết kế đã chốt khỏi giả định, tách file đa ngôn ngữ và dọn _backup quá 30 ngày, để AI tìm đúng file và đọc ít mà đủ. Dùng khi dựng dự án, tạo file hoặc thư mục, thêm tài liệu hoặc ngôn ngữ, ghi giả định hoặc chốt thiết kế, file quá dài, rà soát cấu trúc repo, dọn backup; kể cả khi chỉ nói "sắp xếp lại dự án". Không dùng cho dự án đơn giản (script, prototype, dùng một lần), thư mục skill hay plugin, viết nội dung kế hoạch hoặc instruction, hay kiến trúc code bên trong mã nguồn.'
 ---
 
 # sefx-layout
@@ -31,10 +31,12 @@ Gốc dự án chỉ chứa file điều phối và các thư mục theo vai tr�
 | Danh mục đóng | `PROJECT_MAP.md` | Thư mục và file được phép tồn tại, vai trò, ranh giới |
 | Tiến độ | `PLAN.md` | Việc đang mở, việc tiếp theo. Dự án không theo dõi tiến độ bằng file thì bỏ |
 | Mã nguồn | do dự án đặt, ví dụ `app/` | Mọi thứ chương trình cần để build, chạy, test |
-| Tài liệu có thẩm quyền | `docs/` | Thiết kế, quyết định đã chốt, kiến trúc. Có `README.md` chỉ mục |
-| Tài liệu tham khảo | `refs/` | Ý tưởng, ảnh mẫu, mockup, tài liệu bên ngoài. Không phải luật hiện hành |
+| Thiết kế đã chốt | `design/` | Quy định phải theo: gameplay, cốt truyện và nhân vật, UI/UX, nhận diện thương hiệu, công nghệ. Có `README.md` chỉ mục và sổ giả định `open.md` |
+| Tài liệu tham khảo | `refs/` | Ý tưởng, ảnh mẫu, mockup, nghiên cứu, bản nháp, tài liệu bên ngoài. Không phải luật hiện hành |
 | Bản sao lưu | `_backup/` | Mục Dọn backup |
 | File tạm | `.sandbox/` | Gitignore, dọn khi xong việc |
+
+Cấp gốc chia theo thẩm quyền (`design/` phải theo, `refs/` không bắt buộc); bên trong `design/` chia theo chủ đề, mỗi chủ đề một thư mục con khai trong `PROJECT_MAP.md`. Ví dụ game: `gameplay/`, `narrative/` (cốt truyện, nhân vật, lore), `ux/`, `brand/`, `tech/`; app: `product/`, `ux/`, `brand/`, `tech/`. Cốt truyện và nhân vật đã chốt là luật như gameplay, nên nằm trong `design/`, không nằm trong `refs/`. Tên thư mục không có dấu cách (`game-design/`, không `Game Design/`), vì dấu cách làm hỏng liên kết Markdown và lệnh shell.
 
 Ngoài ra chỉ có `CLAUDE.md`, `README.md`, `LICENSE`, `.gitignore`, `.gitattributes` và thư mục cấu hình công cụ (`.git/`, `.claude/`, `.github/`, `.vscode/`). Ảnh, ghi chú, bản xuất, file nháp không nằm rời ở gốc. Thư mục bản build, nếu có, khai trong `PROJECT_MAP.md` và gitignore.
 
@@ -50,15 +52,52 @@ Theo tài liệu Claude Code, `AGENTS.md` chỉ được đọc khi không có `
 ## Chỉ mục "Đọc khi nào"
 
 - `AGENTS.md` có bảng hai cột: tình huống → file cần đọc. Thư mục tài liệu có nhiều hơn 3 file thì có `README.md` chỉ mục cùng dạng. Viết tình huống cụ thể ("khi thêm dependency", "khi test lệch giữa hai lần chạy"), không viết chủ đề chung ("về kiến trúc").
-- Mọi file trong `docs/` phải được liên kết từ một chỉ mục, trực tiếp hoặc qua chỉ mục con. File mồ côi coi như không tồn tại với AI.
+- Mọi file trong `design/` phải được liên kết từ một chỉ mục, trực tiếp hoặc qua chỉ mục con. File mồ côi coi như không tồn tại với AI.
 - Mỗi dữ kiện viết ở một chỗ, nơi khác liên kết tới, không chép lại.
 - Sửa dòng chỉ mục chỉ khi thêm, xóa, đổi tên file hoặc đổi tình huống đọc.
+
+## Đã chốt và giả định
+
+File trong `design/` chỉ chứa nội dung người dùng đã chốt. Giả định, đề xuất của AI và điều người dùng nêu mà chưa nói chốt đều nằm trong sổ `design/open.md`, để AI không lấy giả định của chính nó làm căn cứ và người dùng kiểm lại ở một chỗ.
+
+- **Chốt** chỉ khi người dùng nói rõ chốt hoặc duyệt mục đó ("chốt O-012", "O-012 ok"). "Ok, làm đi" là cho phép làm việc, không phải chốt thiết kế. Người dùng nêu một nội dung mà không nói chốt: ghi vào sổ với nguồn "người dùng nêu", hỏi chốt ở lượt xin chốt kế tiếp.
+- Khi chốt: chuyển nội dung vào file chủ đề trong `design/` và xóa mục khỏi sổ trong cùng một lần sửa. Chốt khác giả định thì sửa mọi file ở dòng "Ảnh hưởng". Mục bị bỏ: xóa khỏi sổ, hoàn tác chỗ đã dựng theo nó. Không giữ mục đã đóng trong sổ; git giữ lịch sử.
+- Mỗi mục khoảng 5 dòng, mã tăng dần, không dùng lại mã cũ:
+
+  ```markdown
+  ### O-012 · nặng · Đơn vị tiền tệ
+  - Nội dung: một loại tiền duy nhất, tên tạm "xu". Nguồn: AI. Tạo: 2026-12-01
+  - Ảnh hưởng: design/gameplay/economy.md, app/data/items.json
+  - Phụ thuộc: O-007
+  - Đề xuất: giữ một loại tiền tới khi có cửa hàng thứ hai.
+  ```
+
+- Bản nháp dài (một chương truyện, hồ sơ nhân vật, mockup) đặt ở `refs/drafts/`, mục sổ liên kết tới; chốt thì chuyển vào `design/`.
+- File trong `design/` ngoài sổ không chứa "giả định", "chưa chốt", "TBD"; script cảnh báo khi gặp.
+
+Nhẹ hay nặng, theo chi phí hoàn tác:
+
+| Loại | Ví dụ | AI làm gì |
+| --- | --- | --- |
+| Nhẹ: sửa lại chỉ chạm một chỗ | con số cân bằng, câu chữ, màu, thời lượng animation, tên tạm | Tự giả định, ghi sổ, làm tiếp |
+| Nặng: sửa lại kéo theo nhiều chỗ | schema hoặc định dạng dữ liệu, kiến trúc, cơ chế gameplay lõi, lore và quan hệ nhân vật, giao diện công khai, luồng màn hình | Ghi sổ, xin chốt trước khi dựng thứ khác lên trên |
+
+Phải xin chốt khi:
+
+1. Việc sắp làm dựa vào một mục nặng chưa chốt.
+2. Mục mới phụ thuộc vào một mục chưa chốt khác (giả định chồng giả định), kể cả khi cả hai đều nhẹ.
+3. Xong một chặng trong `PLAN.md`: liệt kê các mục chưa chốt liên quan tới chặng đó.
+4. Sổ quá 20 mục hoặc quá 32.000 ký tự.
+
+Gom các mục cần hỏi thành một lượt, mỗi mục kèm đề xuất, để người dùng trả lời gọn ("O-012 ok, O-015 đổi thành X"). Chờ trả lời thì làm tiếp phần không phụ thuộc các mục đó. Không xin chốt theo mốc thời gian; ngày tạo chỉ để hiển thị. Sổ vẫn quá 40.000 ký tự sau khi rà: tách theo chủ đề thành `design/open/<chủ đề>.md`, cùng cách chia của `design/`.
+
+`PLAN.md` ghi việc đang chờ; sổ ghi nội dung thiết kế đang chờ. Hai file không chép qua lại.
 
 ## Mã nguồn độc lập
 
 Thư mục mã nguồn tự đủ: copy nó sang máy khác là build, chạy, test được.
 
-- Cấm trỏ ra ngoài thư mục mã nguồn dưới mọi hình thức: `../` vượt khỏi thư mục, đường dẫn tuyệt đối của máy (`C:\...`, `/Users/...`), symlink, biến môi trường trỏ tới thư mục ngoài, và đọc `docs/` hay `refs/` lúc chạy hoặc lúc test.
+- Cấm trỏ ra ngoài thư mục mã nguồn dưới mọi hình thức: `../` vượt khỏi thư mục, đường dẫn tuyệt đối của máy (`C:\...`, `/Users/...`), symlink, biến môi trường trỏ tới thư mục ngoài, và đọc `design/` hay `refs/` lúc chạy hoặc lúc test.
 - File cần dùng từ nơi khác (thư viện tự viết, asset, bảng dữ liệu): copy vào thư mục vendor của mã nguồn (`vendor/`, hoặc thư mục engine quy định như `addons/` của Godot), thêm một dòng ghi nguồn và ngày copy vào `README.md` của thư mục vendor. Không sửa nội dung vendor; cần sửa thì copy lại từ nguồn. Plugin do dự án tự viết mà engine bắt đặt trong `addons/` thì ghi rõ trong `PROJECT_MAP.md` là mã dự án; script coi `addons/` là vendor nên không kiểm ngưỡng phần này, kiểm tay.
 - Thư viện cài qua trình quản lý gói (npm, pip, cargo...) được dùng, với điều kiện khai trong manifest nằm trong thư mục mã nguồn.
 - Dữ liệu chương trình đọc (cấu hình, chỉ số, chuỗi hiển thị) nằm trong thư mục mã nguồn. Tài liệu thiết kế là đầu vào cho người và agent, không phải cho mã nguồn.
@@ -110,7 +149,7 @@ Chạm ngưỡng "Báo": được sửa tiếp, nhưng nêu trong câu trả l�
 
 - Tách theo chủ đề hoặc trách nhiệm, mỗi phần một file, thêm một dòng chỉ mục cho từng phần. Không nén chữ, viết tắt hay bỏ ý để lọt ngưỡng.
 - Tài liệu dài dạng sổ (quyết định, câu hỏi mở): tách theo khối có mã, file chỉ mục giữ bảng "mã → file".
-- `PLAN.md`: chặng hoặc mục đã xong chuyển nguyên văn sang `docs/plan-archive/<YYYY-MM>.md`, `PLAN.md` chỉ giữ phần đang mở và một dòng trỏ tới lưu trữ.
+- `PLAN.md`: chặng hoặc mục đã xong chuyển nguyên văn sang `refs/plan-archive/<YYYY-MM>.md`, `PLAN.md` chỉ giữ phần đang mở và một dòng trỏ tới lưu trữ.
 - Mã nguồn: tách thành file hoặc module con theo trách nhiệm, giữ giao diện công khai không đổi, chuyển test theo.
 
 Chống tách vụn:
@@ -122,7 +161,8 @@ Chống tách vụn:
 
 ## Dự án đang có
 
-- Báo cáo: file vượt ngưỡng, file mồ côi, liên kết hỏng, đường dẫn trỏ ra ngoài mã nguồn, mục ở gốc không có trong `PROJECT_MAP.md`, khóa ngôn ngữ lệch giữa các file, chuỗi có dấu nằm trong code. Mỗi vấn đề kèm đề xuất cách sửa và lý do.
+- Báo cáo: file vượt ngưỡng, file mồ côi, file thiết kế lẫn nội dung chưa chốt, liên kết hỏng, đường dẫn trỏ ra ngoài mã nguồn, mục ở gốc không có trong `PROJECT_MAP.md`, khóa ngôn ngữ lệch giữa các file, chuỗi có dấu nằm trong code. Mỗi vấn đề kèm đề xuất cách sửa và lý do.
+- Tài liệu thiết kế lẫn nội dung chốt và chưa chốt: không tự phân loại. Liệt kê các đoạn nghi chưa chốt, hỏi người dùng từng nhóm, phần nào người dùng không xác nhận là chốt thì chuyển vào sổ.
 - File đã vượt ngưỡng: không tự tách. Chờ người dùng duyệt, rồi tách từng file một, mỗi file một thay đổi riêng.
 - Không làm một file đã vượt ngưỡng "Cứng" dài thêm. Số file vượt ngưỡng "Cứng" chỉ được giảm.
 - Khi tách hoặc di chuyển file trong mã nguồn: chạy lại build và test của dự án.
@@ -155,10 +195,11 @@ Vị trí backup: mọi backup đặt ở `_backup/` ở gốc dự án, giữ �
 `scripts/check_layout.py` (gọi kèm `scripts/locale_check.py`), chỉ dùng thư viện chuẩn Python, chỉ đọc, không sửa hay xóa file:
 
 ```powershell
-python "<thư mục skill>/scripts/check_layout.py" "<gốc dự án>" --src "<thư mục mã nguồn>" --docs docs --refs refs
+python "<thư mục skill>/scripts/check_layout.py" "<gốc dự án>" --src "<thư mục mã nguồn>" --design design --refs refs
 ```
 
-- `--src`, `--docs`, `--refs` lặp lại được khi có nhiều thư mục; thiếu `--src` thì bỏ qua kiểm mã nguồn; thiếu `--docs` thì bỏ qua kiểm file mồ côi.
+- `--src`, `--design`, `--refs` lặp lại được khi có nhiều thư mục; thiếu `--src` thì bỏ qua kiểm mã nguồn; thiếu `--design` thì bỏ qua kiểm file mồ côi và sổ giả định. `--docs` là tên cũ của `--design`, vẫn dùng được.
+- Sổ giả định: trong `--design`, đếm mục `### O-<số>` ở `open.md` và `open/*.md`, cảnh báo khi quá 20 mục; cảnh báo file thiết kế khác có chữ "giả định", "chưa chốt", "TBD".
 - `--mode fail` trả mã thoát 1 khi có lỗi cứng (mặc định `warn`, trả 0). Thư mục truyền vào không tồn tại: mã thoát 2.
 - `--allow <file>` bỏ qua các đường dẫn khớp mẫu glob tính từ gốc dự án, mỗi dòng một mẫu, cho ngoại lệ có chủ đích người dùng đã duyệt (ví dụ đường dẫn xuất bản build ra ngoài thư mục mã nguồn). File allowlist đặt ở `.sandbox/` hoặc khai trong `PROJECT_MAP.md`.
 - Đa ngôn ngữ: trong `--src`, thư mục tên `locale`, `locales`, `i18n` hoặc `lang` có từ 2 file `<mã>.json` (hoặc 2 thư mục `<mã>/`) thì so khóa với ngôn ngữ gốc (`--base-lang`, mặc định `en`). Khóa thừa so với gốc là lỗi; khóa thiếu, giá trị rỗng, khóa không phải ASCII là cảnh báo. Khi đó script cũng cảnh báo file code có chuỗi trong ngoặc chứa chữ ngoài ASCII.

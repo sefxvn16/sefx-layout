@@ -13,15 +13,15 @@ Danh mục **đóng** các thư mục và file của dự án. File hoặc thư 
 ├── README.md          # Giới thiệu cho người
 ├── .gitignore
 ├── <src>/             # Mã nguồn, tự đủ
-├── docs/              # Tài liệu có thẩm quyền, chỉ mục ở docs/README.md
-├── refs/              # Tài liệu tham khảo, không có thẩm quyền
+├── design/            # Thiết kế đã chốt, chỉ mục ở design/README.md
+├── refs/              # Tham khảo, bản nháp, không có thẩm quyền
 ├── _backup/           # Bản sao lưu, dọn sau 30 ngày
 └── .sandbox/          # File tạm. Gitignore
 ```
 
 ## 2. Ranh giới mã nguồn
 
-`<src>/` tự đủ để build, chạy, test. Không tham chiếu ra ngoài dưới mọi hình thức: không `../` vượt khỏi thư mục, không đường dẫn tuyệt đối, không symlink, không đọc `docs/` hay `refs/`. File cần từ nơi khác copy vào `<src>/vendor/`, ghi nguồn và ngày copy ở `<src>/vendor/README.md`.
+`<src>/` tự đủ để build, chạy, test. Không tham chiếu ra ngoài dưới mọi hình thức: không `../` vượt khỏi thư mục, không đường dẫn tuyệt đối, không symlink, không đọc `design/` hay `refs/`. File cần từ nơi khác copy vào `<src>/vendor/`, ghi nguồn và ngày copy ở `<src>/vendor/README.md`.
 
 ## 3. `<src>/`
 
@@ -43,14 +43,27 @@ Ngôn ngữ gốc: `en`. Các ngôn ngữ: <`en`, `vi`, ...>. File ngôn ngữ k
 
 Chiều phụ thuộc: <tầng A> ← <tầng B>. Cấm gọi ngược chiều.
 
-## 4. `docs/`
+## 4. `design/`
 
-Danh mục file ở [docs/README.md](docs/README.md).
+Chỉ chứa nội dung chủ dự án đã nói rõ là chốt. Danh mục file ở [design/README.md](design/README.md).
+
+```
+design/
+├── README.md          # Chỉ mục "Đọc khi nào"
+├── open.md            # Sổ giả định và nội dung chưa chốt
+└── <chủ đề>/          # Ví dụ: gameplay/, narrative/, ux/, brand/, tech/
+```
+
+| Thư mục | Chứa gì |
+| --- | --- |
+| `design/<chủ đề>/` | <một câu> |
 
 ## 5. `refs/`
 
 | Thư mục | Chứa gì |
 | --- | --- |
+| `refs/drafts/` | Bản nháp dài chưa chốt, được mục trong `design/open.md` liên kết tới |
+| `refs/plan-archive/` | Phần `PLAN.md` đã xong, `<YYYY-MM>.md` |
 | `refs/<nhóm>/` | <ý tưởng, ảnh mẫu, mockup, tài liệu ngoài> |
 
 ## 6. Những gì không được xuất hiện
@@ -60,6 +73,7 @@ Danh mục file ở [docs/README.md](docs/README.md).
 | `../` ra ngoài `<src>/`, đường dẫn tuyệt đối, symlink | `<src>/` |
 | `_backup/`, file nháp, file tạm | `<src>/` |
 | File rời ở gốc ngoài danh sách Mục 1 | Gốc |
+| Giả định, "TBD", nội dung chưa chốt | `design/` ngoài `open.md` |
 | File không có trong danh mục này | Mọi nơi |
 
 ## 7. Ngưỡng kích thước
