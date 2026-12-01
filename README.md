@@ -81,7 +81,7 @@ sefx-layout/
 - [Tài liệu Claude Code về công cụ](https://code.claude.com/docs/en/tools-reference): mỗi lần đọc tối đa 25.000 token, từ chối đọc cả file trên 256 KB.
 - Cách đặt ngưỡng và kiểm bằng máy tham khảo từ [rinde/bevy_stagecraft](https://github.com/rinde/bevy_stagecraft), [near/mpc](https://github.com/near/mpc), [generalbots/generalbots](https://github.com/generalbots/generalbots), [gke-labs/kube-agents](https://github.com/gke-labs/kube-agents), [ostendorf-cloud/workflows](https://github.com/ostendorf-cloud/workflows).
 
-Ký tự được đo bằng `wc -m` thay vì byte, vì chữ tiếng Việt có dấu chiếm 2–3 byte.
+Ngưỡng tính theo ký tự, không theo byte, vì chữ tiếng Việt có dấu chiếm 2–3 byte. Đo tay bằng `LC_ALL=C.UTF-8 wc -m <file>`: không có locale UTF-8 (mặc định của Git Bash trên Windows), `wc -m` trả số byte.
 
 ## Giấy phép
 

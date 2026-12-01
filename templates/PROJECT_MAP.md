@@ -78,7 +78,7 @@ design/
 
 ## 7. Ngưỡng kích thước
 
-Đo ký tự bằng `wc -m`. Vượt "Báo": nêu và đề xuất tách. Sắp vượt "Cứng": tách trước, rồi mới thêm nội dung.
+Đo ký tự, không đo byte: `LC_ALL=C.UTF-8 wc -m <file>` (`wc -m` không có locale UTF-8 trả số byte). Vượt "Báo": nêu và đề xuất tách. Sắp vượt "Cứng": tách trước, rồi mới thêm nội dung.
 
 | Loại file | Báo khi | Cứng |
 | --- | --- | --- |

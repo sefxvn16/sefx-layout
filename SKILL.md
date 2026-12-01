@@ -131,7 +131,7 @@ Ngôn ngữ hệ thống đứng trước múi giờ vì đó là lựa chọn n
 
 ## Ngưỡng
 
-Đo ký tự bằng `wc -m` (không đo byte: chữ tiếng Việt có dấu chiếm 2–3 byte). Claude Code cắt CLAUDE.md thư mục con và file rules ở 40.000 ký tự; công cụ Read trả tối đa 25.000 token mỗi lần và từ chối đọc cả file trên 256 KB.
+Đo ký tự, không đo byte (chữ tiếng Việt có dấu chiếm 2–3 byte): dùng `scripts/check_layout.py`, hoặc `LC_ALL=C.UTF-8 wc -m <file>`. `wc -m` khi không có locale UTF-8 (mặc định của Git Bash trên Windows) trả số byte. Claude Code cắt CLAUDE.md thư mục con và file rules ở 40.000 ký tự; công cụ Read trả tối đa 25.000 token mỗi lần và từ chối đọc cả file trên 256 KB.
 
 | Loại file | Báo khi | Cứng |
 | --- | --- | --- |
