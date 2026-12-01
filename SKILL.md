@@ -1,0 +1,140 @@
+---
+name: sefx-layout
+description: 'Quy định cấu trúc thư mục và file của một dự án để AI tìm đúng file, đọc ít mà không phải mở quá nhiều file: vai trò từng thư mục ở gốc, danh mục đóng PROJECT_MAP.md, chỉ mục "Đọc khi nào", mã nguồn độc lập không trỏ ra ngoài thư mục của nó, ngưỡng dòng và ký tự cho từng loại file, cách tách file, và dọn _backup quá 30 ngày. Dùng khi dựng dự án mới, tạo file hoặc thư mục mới, thêm tài liệu, khi một file sắp hoặc đã vượt ngưỡng, khi rà soát cấu trúc một repo, hoặc khi dọn backup; kể cả khi người dùng chỉ nói "sắp xếp lại dự án", "file này dài quá". Không dùng để viết nội dung kế hoạch, tiến độ hay instruction cho AI, kiến trúc code bên trong thư mục mã nguồn, cấu trúc thư mục của skill và plugin (theo chuẩn riêng của chúng), hay dự án mức đơn giản (script, prototype, dùng một lần hoặc một người dùng).'
+---
+
+# sefx-layout
+
+Mục tiêu: AI mở một file chỉ mục nhỏ, biết ngay file nào cần đọc, đọc trọn file đó trong một lần, và không phải đọc thứ không liên quan. Quy định của dự án (`AGENTS.md`, `PROJECT_MAP.md`) thắng skill này khi hai bên khác nhau; yêu cầu trực tiếp của người dùng thắng cả hai.
+
+## Phạm vi áp dụng
+
+Chỉ áp cho dự án mức **trung bình** (dùng lặp lại, vài file) và **chuyên nghiệp** (nhiều người dùng, dữ liệu thật, bảo trì lâu). Dự án mức **đơn giản** (script, prototype, dùng một lần hoặc một người dùng) không dùng skill này.
+
+- Mức dự án lấy từ `PLAN.md` hoặc hướng dẫn dự án.
+- Chưa ghi mức: AI đề xuất mức kèm lý do, người dùng chốt, ghi vào `PLAN.md` hoặc hướng dẫn dự án; chưa chốt thì chưa áp skill.
+- Dự án đơn giản lớn dần lên mức trung bình: đề xuất nâng mức một lần, được duyệt thì chạy chế độ Rà soát.
+
+## Chế độ
+
+- **Dựng mới:** copy `templates/AGENTS.md` và `templates/PROJECT_MAP.md` (cùng thư mục skill) về gốc dự án, tạo `CLAUDE.md` chứa một dòng `@AGENTS.md`, điền theo các mục dưới, trình người dùng duyệt danh mục trước khi tạo thư mục.
+- **Làm việc hằng ngày:** trước khi tạo file hoặc thư mục, tra `PROJECT_MAP.md`. Không có trong danh mục: đề xuất vị trí kèm lý do, chờ duyệt, cập nhật `PROJECT_MAP.md`, rồi mới tạo. Người dùng đã nêu đích danh tên và vị trí file thì coi là đã duyệt: tạo, cập nhật `PROJECT_MAP.md`, báo một dòng. Nội dung bên trong `_backup/` và `.sandbox/` không cần có trong danh mục. Trước khi thêm nội dung vào một file, xem nó có sắp vượt ngưỡng không (mục Ngưỡng).
+- **Rà soát:** chạy `scripts/check_layout.py` (mục Script), báo cáo theo mục Dự án đang có. Không tự di chuyển, đổi tên hay tách file.
+
+## Cấu trúc gốc
+
+Gốc dự án chỉ chứa file điều phối và các thư mục theo vai trò dưới đây. Tên thật của từng thư mục khai trong `PROJECT_MAP.md`; tên mặc định dùng khi dựng mới.
+
+| Vai trò | Tên mặc định | Chứa gì |
+| --- | --- | --- |
+| Quy định cứng cho agent | `AGENTS.md` | Luật áp cho mọi thay đổi và bảng "Đọc khi nào". Không chứa thiết kế, tiến độ |
+| Danh mục đóng | `PROJECT_MAP.md` | Thư mục và file được phép tồn tại, vai trò, ranh giới |
+| Tiến độ | `PLAN.md` | Việc đang mở, việc tiếp theo. Dự án không theo dõi tiến độ bằng file thì bỏ |
+| Mã nguồn | do dự án đặt, ví dụ `app/` | Mọi thứ chương trình cần để build, chạy, test |
+| Tài liệu có thẩm quyền | `docs/` | Thiết kế, quyết định đã chốt, kiến trúc. Có `README.md` chỉ mục |
+| Tài liệu tham khảo | `refs/` | Ý tưởng, ảnh mẫu, mockup, tài liệu bên ngoài. Không phải luật hiện hành |
+| Bản sao lưu | `_backup/` | Mục Dọn backup |
+| File tạm | `.sandbox/` | Gitignore, dọn khi xong việc |
+
+Ngoài ra chỉ có `CLAUDE.md`, `README.md`, `LICENSE`, `.gitignore`, `.gitattributes` và thư mục cấu hình công cụ (`.git/`, `.claude/`, `.github/`, `.vscode/`). Ảnh, ghi chú, bản xuất, file nháp không nằm rời ở gốc. Thư mục bản build, nếu có, khai trong `PROJECT_MAP.md` và gitignore.
+
+Theo tài liệu Claude Code, `AGENTS.md` chỉ được đọc khi không có `CLAUDE.md` ở thư mục làm việc hoặc thư mục cha. Vì vậy luôn tạo `CLAUDE.md` ở gốc với một dòng `@AGENTS.md`; luật viết trong `AGENTS.md` để dùng chung cho mọi công cụ.
+
+## PROJECT_MAP.md
+
+- Là danh mục đóng: file hoặc thư mục không có trong đó thì không được tạo.
+- Chỉ ghi thứ ít đổi: vai trò thư mục, danh mục file và trách nhiệm từng file, ranh giới, chiều phụ thuộc, điều cấm. Không ghi tiến độ, trạng thái "xong", lịch sử thay đổi; git và `PLAN.md` giữ những thứ đó.
+- Thư mục có nhiều file cùng loại không cần liệt kê từng file (tài sản, dữ liệu theo màn, fixture): ghi mẫu tên, ví dụ `maps/<map_id>.json`.
+- Thấy file nằm sai chỗ: báo, không tự dọn.
+
+## Chỉ mục "Đọc khi nào"
+
+- `AGENTS.md` có bảng hai cột: tình huống → file cần đọc. Thư mục tài liệu có nhiều hơn 3 file thì có `README.md` chỉ mục cùng dạng. Viết tình huống cụ thể ("khi thêm dependency", "khi test lệch giữa hai lần chạy"), không viết chủ đề chung ("về kiến trúc").
+- Mọi file trong `docs/` phải được liên kết từ một chỉ mục, trực tiếp hoặc qua chỉ mục con. File mồ côi coi như không tồn tại với AI.
+- Mỗi dữ kiện viết ở một chỗ, nơi khác liên kết tới, không chép lại.
+- Sửa dòng chỉ mục chỉ khi thêm, xóa, đổi tên file hoặc đổi tình huống đọc.
+
+## Mã nguồn độc lập
+
+Thư mục mã nguồn tự đủ: copy nó sang máy khác là build, chạy, test được.
+
+- Cấm trỏ ra ngoài thư mục mã nguồn dưới mọi hình thức: `../` vượt khỏi thư mục, đường dẫn tuyệt đối của máy (`C:\...`, `/Users/...`), symlink, biến môi trường trỏ tới thư mục ngoài, và đọc `docs/` hay `refs/` lúc chạy hoặc lúc test.
+- File cần dùng từ nơi khác (thư viện tự viết, asset, bảng dữ liệu): copy vào thư mục vendor của mã nguồn (`vendor/`, hoặc thư mục engine quy định như `addons/` của Godot), thêm một dòng ghi nguồn và ngày copy vào `README.md` của thư mục vendor. Không sửa nội dung vendor; cần sửa thì copy lại từ nguồn. Plugin do dự án tự viết mà engine bắt đặt trong `addons/` thì ghi rõ trong `PROJECT_MAP.md` là mã dự án; script coi `addons/` là vendor nên không kiểm ngưỡng phần này, kiểm tay.
+- Thư viện cài qua trình quản lý gói (npm, pip, cargo...) được dùng, với điều kiện khai trong manifest nằm trong thư mục mã nguồn.
+- Dữ liệu chương trình đọc (cấu hình, chỉ số, chuỗi hiển thị) nằm trong thư mục mã nguồn. Tài liệu thiết kế là đầu vào cho người và agent, không phải cho mã nguồn.
+- Bí mật (khóa API, mật khẩu) không nằm trong repo: dùng file `.env` trong thư mục mã nguồn, gitignore, kèm `.env.example` không chứa giá trị thật.
+- Không đặt `_backup/`, file nháp hay file tạm trong thư mục mã nguồn: engine có thể nạp nhầm chúng (Godot quét mọi thư mục trong `res://`).
+
+## Ngưỡng
+
+Đo ký tự bằng `wc -m` (không đo byte: chữ tiếng Việt có dấu chiếm 2–3 byte). Claude Code cắt CLAUDE.md thư mục con và file rules ở 40.000 ký tự; công cụ Read trả tối đa 25.000 token mỗi lần và từ chối đọc cả file trên 256 KB.
+
+| Loại file | Báo khi | Cứng |
+| --- | --- | --- |
+| `AGENTS.md`, `CLAUDE.md` ở gốc (nạp mỗi phiên) | — | 150 dòng, 20.000 ký tự |
+| Chỉ mục: `PROJECT_MAP.md`, `README.md` | — | 300 dòng, 40.000 ký tự |
+| Tài liệu đọc khi cần, file rules, CLAUDE.md thư mục con | 32.000 ký tự | 40.000 ký tự |
+| `PLAN.md` | 32.000 ký tự | 40.000 ký tự |
+| Mã nguồn viết tay, kể cả test | 400 dòng | 600 dòng |
+
+Miễn ngưỡng: file sinh tự động (5 dòng đầu có `@generated`, `auto-generated` hoặc `DO NOT EDIT`), lockfile, snapshot, thư mục vendor, dữ liệu JSON/CSV. Tài liệu trong `refs/` không bắt tách, chỉ báo khi quá 40.000 ký tự. Với các file này, đọc bằng `grep` hoặc `jq` hoặc theo đoạn, không đọc cả file.
+
+Chạm ngưỡng "Báo": được sửa tiếp, nhưng nêu trong câu trả lời và đề xuất cách tách. Một thay đổi sắp làm file vượt ngưỡng "Cứng": dừng thêm nội dung, đề xuất cách tách (tên file mới, phần nào chuyển sang), chờ người dùng duyệt, tách và cập nhật chỉ mục cùng `PROJECT_MAP.md`, rồi mới thêm nội dung.
+
+## Tách file
+
+- Tách theo chủ đề hoặc trách nhiệm, mỗi phần một file, thêm một dòng chỉ mục cho từng phần. Không nén chữ, viết tắt hay bỏ ý để lọt ngưỡng.
+- Tài liệu dài dạng sổ (quyết định, câu hỏi mở): tách theo khối có mã, file chỉ mục giữ bảng "mã → file".
+- `PLAN.md`: chặng hoặc mục đã xong chuyển nguyên văn sang `docs/plan-archive/<YYYY-MM>.md`, `PLAN.md` chỉ giữ phần đang mở và một dòng trỏ tới lưu trữ.
+- Mã nguồn: tách thành file hoặc module con theo trách nhiệm, giữ giao diện công khai không đổi, chuyển test theo.
+
+Chống tách vụn:
+
+- Không tạo file phần dưới 100 dòng, trừ khi nó là một trách nhiệm riêng (một module, một màn).
+- Một thư mục không quá 20 file trực tiếp, trừ thư mục tài sản và dữ liệu.
+- Thư mục lồng không quá 4 cấp tính từ gốc dự án.
+- Dấu hiệu tách quá vụn: một việc bình thường thường phải mở hơn 3 file ngoài file đang sửa (chỉ mục, file chủ đề, file liên quan). Gặp nhiều lần thì đề xuất gộp hoặc thêm chỉ mục.
+
+## Dự án đang có
+
+- Báo cáo: file vượt ngưỡng, file mồ côi, liên kết hỏng, đường dẫn trỏ ra ngoài mã nguồn, mục ở gốc không có trong `PROJECT_MAP.md`. Mỗi vấn đề kèm đề xuất cách sửa và lý do.
+- File đã vượt ngưỡng: không tự tách. Chờ người dùng duyệt, rồi tách từng file một, mỗi file một thay đổi riêng.
+- Không làm một file đã vượt ngưỡng "Cứng" dài thêm. Số file vượt ngưỡng "Cứng" chỉ được giảm.
+- Khi tách hoặc di chuyển file trong mã nguồn: chạy lại build và test của dự án.
+
+## Dọn backup
+
+Một bản backup coi là hết dùng khi đủ cả ba:
+
+1. Cũ hơn 30 ngày, tính theo tem `YYYYMMDD-HHmmss` trong tên file; không có tem thì theo ngày sửa.
+2. Tên file không được nhắc trong `PLAN.md` (nếu dự án có).
+3. File gốc vẫn còn. Mất file gốc thì bản backup có thể là bản duy nhất: giữ, liệt kê riêng và hỏi người dùng có khôi phục, giữ hay bỏ.
+
+Quy trình, chạy ở chế độ Rà soát hoặc khi người dùng yêu cầu dọn:
+
+1. Chạy `scripts/check_layout.py`, lấy danh sách backup hết dùng.
+2. Báo một lượt: file, tuổi, dung lượng, tổng dung lượng, kèm nhóm mất file gốc. Hỏi người dùng có chuyển vào Recycle Bin không. Người dùng từ chối thì không hỏi lại trong phiên đó.
+3. Được đồng ý: chuyển từng file vào Recycle Bin, không xóa hẳn. Trên Windows:
+   ```powershell
+   Add-Type -AssemblyName Microsoft.VisualBasic; [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile("<path>", 'OnlyErrorDialogs', 'SendToRecycleBin')
+   ```
+   Máy không có Recycle Bin: hỏi người dùng cách xử lý, không dùng `rm`.
+4. Báo đã chuyển những file nào và dung lượng giải phóng.
+
+Không đụng file ngoài `_backup/`.
+
+Vị trí backup: mọi backup đặt ở `_backup/` ở gốc dự án, giữ đường dẫn tương đối của file gốc (sửa `app/src/a.gd` thì backup vào `_backup/app/src/a.<YYYYMMDD-HHmmss>.gd`). Không đặt `_backup/` cạnh file, vì cách đó rải `_backup/` vào thư mục mã nguồn. Khi dựng mới, ghi luật này vào `AGENTS.md` của dự án (template đã có).
+
+## Script
+
+`scripts/check_layout.py`, chỉ dùng thư viện chuẩn Python, chỉ đọc, không sửa hay xóa file:
+
+```powershell
+python "<thư mục skill>/scripts/check_layout.py" "<gốc dự án>" --src "<thư mục mã nguồn>" --docs docs --refs refs
+```
+
+- `--src`, `--docs`, `--refs` lặp lại được khi có nhiều thư mục; thiếu `--src` thì bỏ qua kiểm mã nguồn; thiếu `--docs` thì bỏ qua kiểm file mồ côi.
+- `--mode fail` trả mã thoát 1 khi có lỗi cứng (mặc định `warn`, trả 0). Thư mục truyền vào không tồn tại: mã thoát 2.
+- `--allow <file>` bỏ qua các đường dẫn khớp mẫu glob tính từ gốc dự án, mỗi dòng một mẫu, cho ngoại lệ có chủ đích người dùng đã duyệt (ví dụ đường dẫn xuất bản build ra ngoài thư mục mã nguồn). File allowlist đặt ở `.sandbox/` hoặc khai trong `PROJECT_MAP.md`.
+- Bỏ qua: `.git`, `node_modules`, `.godot`, `build`, `dist`, `.claude/worktrees` và các thư mục vendor.
+- Script báo, AI quyết. Kết quả của script là căn cứ cho báo cáo, không phải lệnh tự sửa.
