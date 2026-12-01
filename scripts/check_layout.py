@@ -8,8 +8,8 @@ Never modifies or deletes anything.
 
 Usage:
   python check_layout.py <root> --src <dir> [--src <dir>] [--docs <dir>]
-                         [--refs <dir>] [--mode warn|fail] [--backup-days 30]
-                         [--allow <file>]
+                         [--refs <dir>] [--base-lang en] [--mode warn|fail]
+                         [--backup-days 30] [--allow <file>]
 """
 
 from __future__ import annotations
@@ -21,6 +21,8 @@ import re
 import sys
 import time
 from pathlib import Path
+
+import locale_check
 
 ROOT_RULES = ("AGENTS.md", "CLAUDE.md")
 ROOT_RULES_MAX_LINES = 150
@@ -346,6 +348,7 @@ def main() -> int:
     ap.add_argument("--src", action="append", default=[], help="source folder, relative to root")
     ap.add_argument("--docs", action="append", default=[], help="docs folder for orphan check")
     ap.add_argument("--refs", action="append", default=[], help="reference folder: size over limit is a warning")
+    ap.add_argument("--base-lang", default="en", help="base language code for locale key parity")
     ap.add_argument("--mode", choices=("warn", "fail"), default="warn")
     ap.add_argument("--backup-days", type=int, default=30)
     ap.add_argument("--allow", help="file of glob patterns (relative to root) to skip")
@@ -370,6 +373,8 @@ def main() -> int:
     check_root(root, rep)
     check_sizes(root, srcs, refs, allow, rep)
     check_source(root, srcs, allow, rep)
+    locale_check.run(srcs, a.base_lang, CODE_EXT, SKIP_DIRS | VENDOR_DIRS | {BACKUP_DIR, SANDBOX_DIR},
+                     rep, lambda q: rel(root, q))
     check_links(root, docs, allow, rep)
     check_shape(root, allow, rep)
     check_backups(root, a.backup_days, rep)

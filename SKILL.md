@@ -1,6 +1,6 @@
 ---
 name: sefx-layout
-description: 'Quy định cấu trúc thư mục và file của một dự án để AI tìm đúng file, đọc ít mà không phải mở quá nhiều file: vai trò từng thư mục ở gốc, danh mục đóng PROJECT_MAP.md, chỉ mục "Đọc khi nào", mã nguồn độc lập không trỏ ra ngoài thư mục của nó, ngưỡng dòng và ký tự cho từng loại file, cách tách file, và dọn _backup quá 30 ngày. Dùng khi dựng dự án mới, tạo file hoặc thư mục mới, thêm tài liệu, khi một file sắp hoặc đã vượt ngưỡng, khi rà soát cấu trúc một repo, hoặc khi dọn backup; kể cả khi người dùng chỉ nói "sắp xếp lại dự án", "file này dài quá". Không dùng để viết nội dung kế hoạch, tiến độ hay instruction cho AI, kiến trúc code bên trong thư mục mã nguồn, cấu trúc thư mục của skill và plugin (theo chuẩn riêng của chúng), hay dự án mức đơn giản (script, prototype, dùng một lần hoặc một người dùng).'
+description: 'Quy định cấu trúc thư mục và file của một dự án để AI tìm đúng file, đọc ít mà không phải mở quá nhiều file: vai trò từng thư mục ở gốc, danh mục đóng PROJECT_MAP.md, chỉ mục "Đọc khi nào", mã nguồn độc lập không trỏ ra ngoài thư mục của nó, ngưỡng dòng và ký tự cho từng loại file, cách tách file, tách chuỗi đa ngôn ngữ ra file riêng và chọn ngôn ngữ lúc chạy, và dọn _backup quá 30 ngày. Dùng khi dựng dự án mới, tạo file hoặc thư mục mới, thêm tài liệu, thêm ngôn ngữ hoặc chuỗi hiển thị, khi một file sắp hoặc đã vượt ngưỡng, khi rà soát cấu trúc một repo, hoặc khi dọn backup; kể cả khi người dùng chỉ nói "sắp xếp lại dự án", "file này dài quá". Không dùng để viết nội dung kế hoạch, tiến độ hay instruction cho AI, kiến trúc code bên trong thư mục mã nguồn, cấu trúc thư mục của skill và plugin (theo chuẩn riêng của chúng), hay dự án mức đơn giản (script, prototype, dùng một lần hoặc một người dùng).'
 ---
 
 # sefx-layout
@@ -64,6 +64,31 @@ Thư mục mã nguồn tự đủ: copy nó sang máy khác là build, chạy, t
 - Dữ liệu chương trình đọc (cấu hình, chỉ số, chuỗi hiển thị) nằm trong thư mục mã nguồn. Tài liệu thiết kế là đầu vào cho người và agent, không phải cho mã nguồn.
 - Bí mật (khóa API, mật khẩu) không nằm trong repo: dùng file `.env` trong thư mục mã nguồn, gitignore, kèm `.env.example` không chứa giá trị thật.
 - Không đặt `_backup/`, file nháp hay file tạm trong thư mục mã nguồn: engine có thể nạp nhầm chúng (Godot quét mọi thư mục trong `res://`).
+- Tên biến, hàm, lớp, file, thư mục trong mã nguồn và khóa dữ liệu luôn bằng tiếng Anh, kể cả dự án chỉ có một ngôn ngữ.
+
+## Đa ngôn ngữ
+
+Áp khi giao diện có từ 2 ngôn ngữ trở lên, hoặc đã định có. Mục tiêu: người không đọc code vẫn sửa và đối chiếu được bản dịch.
+
+**File ngôn ngữ**
+
+- Chuỗi hiển thị cho người dùng không viết trong code. Mỗi ngôn ngữ một file `<src>/locale/<mã>.json`, mã theo BCP 47 (`en`, `vi`, `pt-BR`). Code chỉ gọi khóa, ví dụ `tr("menu.start")`. Nền tảng có định dạng dịch riêng (gettext `.po`, Android `values-<mã>/strings.xml`) thì dùng định dạng đó, vẫn một file một ngôn ngữ; script chỉ kiểm file JSON.
+- Khóa bằng tiếng Anh, chữ thường, phân nhóm bằng dấu chấm theo màn hoặc tính năng (`menu.start`, `battle.victory`). Không lấy câu gốc làm khóa.
+- Một ngôn ngữ gốc, mặc định `en`, ghi trong `PROJECT_MAP.md`. Các file khác có đúng bộ khóa của file gốc. Thêm khóa thì thêm vào mọi file cùng lúc; chưa dịch thì bỏ khóa đó khỏi file ngôn ngữ đích để lúc chạy lấy chuỗi gốc, script báo thiếu. Đổi tên hoặc xóa khóa thì sửa mọi file và mọi chỗ gọi.
+- Giá trị thay đổi trong câu dùng chỗ trống có tên (`"Còn {count} lượt"`), không ghép chuỗi trong code, vì thứ tự từ mỗi ngôn ngữ khác nhau. Số, ngày, tiền và số nhiều định dạng bằng API của nền tảng theo ngôn ngữ đang dùng.
+- File ngôn ngữ là dữ liệu, miễn ngưỡng dòng. Quá 40.000 ký tự thì tách theo khu vực, `locale/<mã>/<khu vực>.json`, mọi ngôn ngữ cùng bộ file.
+
+**Chọn ngôn ngữ lúc chạy**, theo thứ tự:
+
+1. Người dùng đã tự chọn: dùng lựa chọn đã lưu. Không bao giờ để việc tự dò ghi đè lựa chọn này.
+2. Chưa chọn: lấy danh sách ngôn ngữ ưu tiên của hệ điều hành hoặc trình duyệt, chọn ngôn ngữ đầu tiên dự án hỗ trợ; khớp cả mã chính (`vi-VN` → `vi`).
+3. Hệ thống không cho biết hoặc không có ngôn ngữ nào được hỗ trợ: đoán theo múi giờ của máy (`Asia/Ho_Chi_Minh` → `vi`). Bảng múi giờ → ngôn ngữ đặt trong dữ liệu, không viết cứng trong code.
+4. Vẫn không xác định được: dùng ngôn ngữ gốc.
+
+Ngôn ngữ hệ thống đứng trước múi giờ vì đó là lựa chọn người dùng đã đặt cho máy; múi giờ chỉ cho biết vị trí, không cho biết người dùng đọc tiếng gì.
+
+- Chỉ lưu khi người dùng tự chọn, vào chỗ lưu cài đặt của ứng dụng (file cài đặt, `localStorage`). Kết quả tự dò không lưu, để lần sau dò lại theo máy đang dùng.
+- Có mục đổi ngôn ngữ trong cài đặt; tên mỗi ngôn ngữ hiển thị bằng chính ngôn ngữ đó ("Tiếng Việt", "English"). Đổi xong áp dụng ngay hoặc báo rõ khi nào áp dụng.
 
 ## Ngưỡng
 
@@ -97,7 +122,7 @@ Chống tách vụn:
 
 ## Dự án đang có
 
-- Báo cáo: file vượt ngưỡng, file mồ côi, liên kết hỏng, đường dẫn trỏ ra ngoài mã nguồn, mục ở gốc không có trong `PROJECT_MAP.md`. Mỗi vấn đề kèm đề xuất cách sửa và lý do.
+- Báo cáo: file vượt ngưỡng, file mồ côi, liên kết hỏng, đường dẫn trỏ ra ngoài mã nguồn, mục ở gốc không có trong `PROJECT_MAP.md`, khóa ngôn ngữ lệch giữa các file, chuỗi có dấu nằm trong code. Mỗi vấn đề kèm đề xuất cách sửa và lý do.
 - File đã vượt ngưỡng: không tự tách. Chờ người dùng duyệt, rồi tách từng file một, mỗi file một thay đổi riêng.
 - Không làm một file đã vượt ngưỡng "Cứng" dài thêm. Số file vượt ngưỡng "Cứng" chỉ được giảm.
 - Khi tách hoặc di chuyển file trong mã nguồn: chạy lại build và test của dự án.
@@ -127,7 +152,7 @@ Vị trí backup: mọi backup đặt ở `_backup/` ở gốc dự án, giữ �
 
 ## Script
 
-`scripts/check_layout.py`, chỉ dùng thư viện chuẩn Python, chỉ đọc, không sửa hay xóa file:
+`scripts/check_layout.py` (gọi kèm `scripts/locale_check.py`), chỉ dùng thư viện chuẩn Python, chỉ đọc, không sửa hay xóa file:
 
 ```powershell
 python "<thư mục skill>/scripts/check_layout.py" "<gốc dự án>" --src "<thư mục mã nguồn>" --docs docs --refs refs
@@ -136,5 +161,6 @@ python "<thư mục skill>/scripts/check_layout.py" "<gốc dự án>" --src "<t
 - `--src`, `--docs`, `--refs` lặp lại được khi có nhiều thư mục; thiếu `--src` thì bỏ qua kiểm mã nguồn; thiếu `--docs` thì bỏ qua kiểm file mồ côi.
 - `--mode fail` trả mã thoát 1 khi có lỗi cứng (mặc định `warn`, trả 0). Thư mục truyền vào không tồn tại: mã thoát 2.
 - `--allow <file>` bỏ qua các đường dẫn khớp mẫu glob tính từ gốc dự án, mỗi dòng một mẫu, cho ngoại lệ có chủ đích người dùng đã duyệt (ví dụ đường dẫn xuất bản build ra ngoài thư mục mã nguồn). File allowlist đặt ở `.sandbox/` hoặc khai trong `PROJECT_MAP.md`.
+- Đa ngôn ngữ: trong `--src`, thư mục tên `locale`, `locales`, `i18n` hoặc `lang` có từ 2 file `<mã>.json` (hoặc 2 thư mục `<mã>/`) thì so khóa với ngôn ngữ gốc (`--base-lang`, mặc định `en`). Khóa thừa so với gốc là lỗi; khóa thiếu, giá trị rỗng, khóa không phải ASCII là cảnh báo. Khi đó script cũng cảnh báo file code có chuỗi trong ngoặc chứa chữ ngoài ASCII.
 - Bỏ qua: `.git`, `node_modules`, `.godot`, `build`, `dist`, `.claude/worktrees` và các thư mục vendor.
 - Script báo, AI quyết. Kết quả của script là căn cứ cho báo cáo, không phải lệnh tự sửa.

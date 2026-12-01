@@ -18,9 +18,10 @@ Skill viết bằng tiếng Việt, dùng cho dự án mức trung bình (dùng 
 - **Chỉ mục "Đọc khi nào":** bảng "tình huống → file cần đọc", không có file tài liệu mồ côi.
 - **Mã nguồn độc lập:** cấm `../` vượt ra ngoài, đường dẫn tuyệt đối, symlink; file cần dùng thì copy vào `vendor/`.
 - **Ngưỡng kích thước** theo dòng và ký tự cho từng loại file, kèm cách tách theo chủ đề và giới hạn chống tách vụn.
+- **Đa ngôn ngữ:** từ 2 ngôn ngữ trở lên thì chuỗi hiển thị tách ra `locale/<mã>.json`, mỗi ngôn ngữ một file cùng bộ khóa tiếng Anh, để sửa tay và đối chiếu được. Ngôn ngữ tự chọn theo hệ thống, rồi theo múi giờ; người dùng đã đổi thì giữ nguyên.
 - **Dự án đang có:** chỉ báo cáo và đề xuất, không tự tách hay di chuyển file.
 - **Dọn backup quá 30 ngày:** liệt kê, hỏi người dùng, chuyển vào Recycle Bin, không xóa hẳn.
-- **Script kiểm tra** `scripts/check_layout.py`: chỉ đọc, không sửa hay xóa file nào.
+- **Script kiểm tra** `scripts/check_layout.py`: chỉ đọc, không sửa hay xóa file nào. Có kiểm khóa lệch giữa các file ngôn ngữ và chuỗi có dấu còn sót trong code.
 
 Quy định và bảng ngưỡng đầy đủ: [SKILL.md](SKILL.md).
 
@@ -57,6 +58,7 @@ python "$env:USERPROFILE\.claude\skills\sefx-layout\scripts\check_layout.py" . -
 - `--mode fail`: trả mã thoát 1 khi có lỗi cứng, dùng được trong CI.
 - `--allow <file>`: danh sách mẫu đường dẫn được bỏ qua, mỗi dòng một mẫu.
 - `--backup-days`: số ngày giữ backup, mặc định 30.
+- `--base-lang`: ngôn ngữ gốc để so khóa giữa các file ngôn ngữ, mặc định `en`.
 
 ## Cấu trúc thư mục skill
 
@@ -67,7 +69,8 @@ sefx-layout/
 │   ├── AGENTS.md            # Khung quy định cứng cho dự án mới
 │   └── PROJECT_MAP.md       # Khung danh mục đóng cho dự án mới
 └── scripts/
-    └── check_layout.py      # Kiểm tra cấu trúc, chỉ đọc
+    ├── check_layout.py      # Kiểm tra cấu trúc, chỉ đọc
+    └── locale_check.py      # Kiểm file ngôn ngữ, được check_layout.py gọi
 ```
 
 ## Căn cứ của các ngưỡng

@@ -30,9 +30,12 @@ Danh mục **đóng** các thư mục và file của dự án. File hoặc thư 
 ├── <manifest>         # package.json, project.godot, pyproject.toml...
 ├── <thư mục code>/
 ├── <thư mục dữ liệu>/
+├── locale/            # Khi có từ 2 ngôn ngữ: <mã>.json mỗi ngôn ngữ một file
 ├── tests/
 └── vendor/            # Thư viện copy vào. Không sửa
 ```
+
+Ngôn ngữ gốc: `en`. Các ngôn ngữ: <`en`, `vi`, ...>. File ngôn ngữ khác có đúng bộ khóa của file gốc.
 
 | Thư mục / file | Trách nhiệm |
 | --- | --- |
