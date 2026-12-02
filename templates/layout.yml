@@ -1,0 +1,15 @@
+name: layout
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python .sefx-layout/scripts/check_layout.py . --mode fail --new-only

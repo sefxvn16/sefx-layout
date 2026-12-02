@@ -1,0 +1,11 @@
+# sefx-layout
+_backup/
+.sandbox/
+.sefx-layout/scripts/__pycache__/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+desktop.ini
+# Thêm dòng gitignore của profile (references/profiles/<profile>.md)

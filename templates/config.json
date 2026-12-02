@@ -1,0 +1,11 @@
+{
+  "tier": "medium",
+  "sources": [
+    {"path": "app", "profile": "game", "framework": "godot"}
+  ],
+  "design": ["design"],
+  "refs": ["refs"],
+  "base_lang": "en",
+  "allow": [],
+  "backup_days": 30
+}

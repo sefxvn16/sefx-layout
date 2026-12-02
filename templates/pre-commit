@@ -1,0 +1,9 @@
+#!/bin/sh
+# sefx-layout: block a commit that adds layout errors (errors in .sefx-layout/baseline.json are ignored).
+for PY in python3 python; do
+  if "$PY" -c "import sys" >/dev/null 2>&1; then
+    exec "$PY" .sefx-layout/scripts/check_layout.py . --mode fail --new-only
+  fi
+done
+echo "sefx-layout: Python not found, layout check skipped" >&2
+exit 0
