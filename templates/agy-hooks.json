@@ -1,0 +1,21 @@
+{
+  "sefx-layout": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ../.sefx-layout/scripts/hook.py agy-pre"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python ../.sefx-layout/scripts/hook.py agy-stop"
+      }
+    ]
+  }
+}

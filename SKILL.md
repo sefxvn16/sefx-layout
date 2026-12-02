@@ -15,7 +15,8 @@ Mục tiêu: AI mở một file chỉ mục nhỏ, biết ngay file nào cần �
 | Ghi giả định, chốt thiết kế, sổ `design/open.md` quá dài | [references/open-ledger.md](references/open-ledger.md) |
 | Giao diện có từ 2 ngôn ngữ | [references/i18n.md](references/i18n.md) |
 | Tạo backup, dọn `_backup/` | [references/backup.md](references/backup.md) |
-| Dựng mới, cài hook, pre-commit, CI, chạy hoặc cập nhật script, đọc kết quả script | [references/enforcement.md](references/enforcement.md) |
+| Dựng mới, cài pre-commit, CI, chạy hoặc cập nhật script, đọc kết quả script | [references/enforcement.md](references/enforcement.md) |
+| Cài hook hoặc khai báo theo từng AI (Claude Code, Antigravity) | [references/agents.md](references/agents.md) |
 | Rà soát dự án đang có, áp skill lần đầu, nâng mức | [references/existing-project.md](references/existing-project.md) |
 
 ## Bước 1: mức dự án
@@ -31,7 +32,7 @@ Mức lấy từ `PLAN.md` hoặc hướng dẫn dự án. Chưa ghi: AI đề x
 | `design/` + `open.md` | — | Khi có quyết định thiết kế ngoài code | Bắt buộc |
 | `refs/` | — | Khi có tài liệu tham khảo | Bắt buộc |
 | `docs/` | — | — | Khi có người dùng ngoài hoặc API công khai |
-| Ép luật | — | Hook Claude Code | Hook + git pre-commit + CI |
+| Ép luật | — | Hook AI | Hook AI + git pre-commit + CI |
 | File nhị phân | — | Cảnh báo file trên 50 MB | Game, data/ML: tài sản nhị phân qua Git LFS |
 
 Nâng mức trung bình lên chuyên nghiệp khi có một trong: người dùng ngoài, dữ liệu thật, nhiều người cùng sửa, `design/` quá 4 file và bắt đầu lẫn đã chốt với đề xuất. Cách nâng: [references/existing-project.md](references/existing-project.md).
@@ -51,7 +52,7 @@ Dự án kết hợp (game + server, app + API): mỗi thư mục mã nguồn m�
 
 ## Chế độ
 
-- **Dựng mới:** chốt mức và profile, làm theo mục "Dựng mới" ở [references/enforcement.md](references/enforcement.md): copy template, tạo `CLAUDE.md` một dòng `@AGENTS.md`, điền sơ đồ, copy `scripts/` vào `.sefx-layout/scripts/`, cài hook. Trình người dùng duyệt sơ đồ trước khi tạo thư mục.
+- **Dựng mới:** chốt mức và profile, làm theo mục "Dựng mới" ở [references/enforcement.md](references/enforcement.md): copy template, tạo `CLAUDE.md` một dòng `@AGENTS.md` (nếu dùng Claude Code), điền sơ đồ, copy `scripts/` vào `.sefx-layout/scripts/`, cài hook theo [references/agents.md](references/agents.md). Trình người dùng duyệt sơ đồ trước khi tạo thư mục.
 - **Làm việc hằng ngày:** tạo file mới trong thư mục đã khai: tự tạo đúng quy ước tên, báo cuối lượt. Thư mục mới hoặc file mới ở gốc: đề xuất vị trí kèm lý do, chờ duyệt, cập nhật sơ đồ, rồi mới tạo. Người dùng đã nêu đích danh tên và vị trí thì coi là đã duyệt. Trước khi thêm nội dung vào một file, xem nó có sắp vượt ngưỡng không.
 - **Rà soát:** chạy script, báo cáo theo [references/existing-project.md](references/existing-project.md). Không tự di chuyển, đổi tên hay tách file.
 
@@ -73,7 +74,7 @@ Gốc chỉ chứa file điều phối và các thư mục theo vai trò dưới
 | Bản sao lưu | `_backup/` | Gitignore. [references/backup.md](references/backup.md) |
 | File tạm | `.sandbox/` | Gitignore, dọn khi xong việc |
 
-Ngoài ra chỉ có `CLAUDE.md`, `README.md`, `LICENSE`, `.gitignore`, `.gitattributes`, thư mục cấu hình công cụ (`.git/`, `.claude/`, `.vscode/`, `.idea/`), và ở mức chuyên nghiệp `CHANGELOG.md`, `.github/`, `.githooks/`; `CONTRIBUTING.md`, `SECURITY.md`, `CODEOWNERS` khi repo công khai hoặc có nhóm. Mọi mục ở gốc trừ `.git/`, `.gitignore`, `.gitattributes`, `.claude/`, `.vscode/`, `.idea/`, `.sefx-layout/`, `_backup/`, `.sandbox/` phải có trong sơ đồ. Ảnh, ghi chú, bản xuất, file nháp không nằm rời ở gốc. Thư mục bản build khai trong sơ đồ và gitignore.
+Ngoài ra chỉ có `CLAUDE.md`, `README.md`, `LICENSE`, `.gitignore`, `.gitattributes`, thư mục cấu hình công cụ (`.git/`, `.claude/`, `.agents/`, `.vscode/`, `.idea/`), và ở mức chuyên nghiệp `CHANGELOG.md`, `.github/`, `.githooks/`; `CONTRIBUTING.md`, `SECURITY.md`, `CODEOWNERS` khi repo công khai hoặc có nhóm. Mọi mục ở gốc trừ `.git/`, `.gitignore`, `.gitattributes`, `.claude/`, `.agents/`, `.vscode/`, `.idea/`, `.sefx-layout/`, `_backup/`, `.sandbox/` phải có trong sơ đồ. Ảnh, ghi chú, bản xuất, file nháp không nằm rời ở gốc. Thư mục bản build khai trong sơ đồ và gitignore.
 
 Cấp gốc chia theo thẩm quyền (`design/` phải theo, `refs/` không bắt buộc); bên trong `design/` chia theo chủ đề. Cốt truyện và nhân vật đã chốt là luật như gameplay, nên nằm trong `design/`. Tên thư mục không có dấu cách và nói vai trò: không tạo `misc/`, `temp/`, `old/`, `new/`, `utils2/`.
 

@@ -24,7 +24,7 @@ Mức: chuyên nghiệp. Cấu hình kiểm: `.sefx-layout/config.json`.
 └── prototypes/        # (mở) Mỗi prototype một thư mục, tự đủ. Không có thì bỏ
 ```
 
-Luôn được phép, không cần khai: `.git/`, `.gitignore`, `.gitattributes`, `.claude/`, `.vscode/`, `.idea/`, `.sefx-layout/`, `_backup/` (gitignore), `.sandbox/` (gitignore).
+Luôn được phép, không cần khai: `.git/`, `.gitignore`, `.gitattributes`, `.claude/`, `.agents/`, `.vscode/`, `.idea/`, `.sefx-layout/`, `_backup/` (gitignore), `.sandbox/` (gitignore).
 
 ## 2. Ranh giới mã nguồn
 

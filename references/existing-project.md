@@ -31,4 +31,4 @@ Mã nguồn giữ nguyên khi nâng mức.
 
 ## Hạ mức hoặc dừng áp
 
-Dự án quay về dùng một lần: người dùng quyết. Gỡ hook trong `.claude/settings.json`, `.githooks/`, workflow; giữ `AGENTS.md` và sơ đồ làm tài liệu.
+Dự án quay về dùng một lần: người dùng quyết. Gỡ hook trong `.claude/settings.json`, `.agents/hooks.json`, `.githooks/`, workflow; giữ `AGENTS.md` và sơ đồ làm tài liệu.

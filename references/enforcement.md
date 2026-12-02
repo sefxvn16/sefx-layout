@@ -10,12 +10,13 @@ Quy định chỉ nằm trong văn bản thì AI có thể quên. Dự án dùng
    | Template | Đích | Ghi chú |
    | --- | --- | --- |
    | `AGENTS.md` | `AGENTS.md` | Mức `pro`: xóa mục `## Sơ đồ`, dùng `PROJECT_MAP.md` |
-   | `CLAUDE.md` | `CLAUDE.md` | Một dòng `@AGENTS.md` |
+   | `CLAUDE.md` | `CLAUDE.md` | Claude Code: một dòng `@AGENTS.md` |
    | `PROJECT_MAP.md` | `PROJECT_MAP.md` | Chỉ mức `pro` |
    | `design-README.md`, `open.md` | `design/README.md`, `design/open.md` | Mức `pro`, hoặc `medium` khi có quyết định thiết kế |
    | `config.json` | `.sefx-layout/config.json` | Điền `tier`, `sources`, `design`, `refs`, `base_lang` |
    | `gitignore.txt` | `.gitignore` | Gộp vào file có sẵn, thêm dòng của profile |
-   | `claude-settings.json` | `.claude/settings.json` | Gộp khóa `hooks` vào file có sẵn |
+   | `claude-settings.json` | `.claude/settings.json` | Claude Code: gộp khóa `hooks` vào file có sẵn |
+   | `agy-hooks.json` | `.agents/hooks.json` | Antigravity: gộp khóa `sefx-layout` vào file có sẵn |
    | `pre-commit` | `.githooks/pre-commit` | Chỉ mức `pro` |
    | `layout.yml` | `.github/workflows/layout.yml` | Chỉ mức `pro`, repo trên GitHub |
 
@@ -24,7 +25,7 @@ Quy định chỉ nằm trong văn bản thì AI có thể quên. Dự án dùng
 5. Mức `pro`: người dùng chạy (hoặc duyệt cho AI chạy) `git config core.hooksPath .githooks`; đây là đổi cấu hình git của repo. Đánh dấu file chạy được để máy macOS, Linux dùng được: `git update-index --chmod=+x .githooks/pre-commit` sau khi `git add`.
 6. Chạy `python .sefx-layout/scripts/check_layout.py .`, sửa tới khi 0 lỗi. Commit cả `.sefx-layout/` (trừ `__pycache__/`).
 
-Thêm `.claude/settings.json`, `.githooks/`, `.github/` là đổi cấu hình dự án: nêu rõ trong lượt trình duyệt.
+Thêm `.claude/settings.json`, `.agents/hooks.json`, `.githooks/`, `.github/` là đổi cấu hình dự án: nêu rõ trong lượt trình duyệt.
 
 ## `config.json`
 
@@ -86,20 +87,14 @@ Mã thoát 2: cấu hình sai (profile lạ, thư mục khai trong cấu hình k
 
 Kiểm dựa vào git (LFS, `.env`, gitignore) bỏ qua khi thư mục không phải repo git.
 
-## Hook Claude Code
+## Hook AI
 
-`templates/claude-settings.json`:
+`scripts/hook.py` dùng chung phần kiểm tra cho cả Claude Code (`.claude/settings.json`) và Antigravity (`.agents/hooks.json`), chỉ khác lớp giao thức:
 
-- `PreToolUse` với `Write`: tạo file mới trong thư mục chưa khai, hoặc file mới ở gốc chưa khai, bị chặn; AI nhận lý do, đề xuất vị trí cho người dùng, cập nhật sơ đồ sau khi được duyệt rồi tạo lại. Sửa file có sẵn, file trong `_backup/`, `.sandbox/`, `.claude/`, vendor và bên trong prototype không bị chặn.
-- `Stop`: còn lỗi ngoài baseline thì không cho kết thúc lượt, AI nhận danh sách lỗi. Lần dừng thứ hai liên tiếp (`stop_hook_active`) luôn được cho qua, nên hook không lặp vô hạn. Lỗi do lượt làm việc gây ra thì sửa; lỗi khác thì báo người dùng và đề xuất.
+- `PreToolUse`: chặn tạo file mới ở thư mục hoặc file gốc chưa khai. File có sẵn, `_backup/`, `.sandbox/`, `.claude/`, `.agents/`, vendor và bên trong prototype được cho qua.
+- `Stop`: giữ phiên làm việc khi còn lỗi ngoài baseline (luôn cho qua ở lần lặp kế tiếp để không treo vòng lặp). Lỗi do lượt làm việc gây ra thì sửa; lỗi có từ trước thì báo và đề xuất.
 
-Thử tay một hook:
-
-```sh
-echo '{"tool_input":{"file_path":"<gốc dự án>/misc/a.txt"}}' | python .sefx-layout/scripts/hook.py pre
-```
-
-Mã thoát 2 kèm lý do là chặn; 0 là cho qua. Hook gặp cấu hình sai thì cho qua và in cảnh báo, không chặn công việc.
+Chi tiết cài đặt, payload, mã thoát và cách thử tay theo từng AI: [agents.md](agents.md).
 
 ## Pre-commit và CI (mức `pro`)
 

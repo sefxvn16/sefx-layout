@@ -1,6 +1,6 @@
 # sefx-layout
 
-Skill cho Claude Code quy định cấu trúc thư mục và file của một dự án, để AI tìm đúng file, đọc trọn file đó trong một lần, mà không phải mở hàng loạt file không liên quan. Quy định được ép bằng script, hook Claude Code, git pre-commit và CI, không chỉ nằm trong văn bản.
+Skill cho Claude Code và Antigravity quy định cấu trúc thư mục và file của một dự án, để AI tìm đúng file, đọc trọn file đó trong một lần, mà không phải mở hàng loạt file không liên quan. Quy định được ép bằng script, hook AI (`.claude/settings.json`, `.agents/hooks.json`), git pre-commit và CI, không chỉ nằm trong văn bản.
 
 Skill viết bằng tiếng Việt, dùng cho dự án mức trung bình (dùng lặp lại, vài file) và chuyên nghiệp (nhiều người dùng, dữ liệu thật, bảo trì lâu), thuộc bốn thể loại: game, web/app, backend/CLI, data/ML. Script, prototype hay dự án dùng một lần thì không cần.
 
@@ -24,22 +24,26 @@ Skill viết bằng tiếng Việt, dùng cho dự án mức trung bình (dùng 
 - **Ngưỡng kích thước** theo dòng, ký tự và dung lượng cho từng loại file, kèm cách tách và giới hạn chống tách vụn.
 - **Đa ngôn ngữ:** kiểm khóa lệch cho JSON, Flutter ARB, CSV của Godot, gettext PO, Android `strings.xml`, Apple `.strings`; cảnh báo chuỗi có dấu và chuỗi giao diện tiếng Anh viết thẳng trong code.
 - **Git:** file trên 100 MB ngoài LFS, tài sản nhị phân ngoài LFS (game, data/ML mức chuyên nghiệp), `.env` bị theo dõi, `_backup/` chưa gitignore, notebook còn output.
-- **Ép luật:** hook `PreToolUse` chặn tạo file ở thư mục chưa khai; hook `Stop` không cho kết thúc lượt khi còn lỗi (cho qua ở lần thứ hai để không lặp); pre-commit và GitHub Actions ở mức chuyên nghiệp; baseline để dự án đang có chỉ bị chặn lỗi mới.
+- **Ép luật:** hook `PreToolUse` chặn tạo file ở thư mục chưa khai; hook `Stop` không cho kết thúc lượt khi còn lỗi (cho qua ở lần lặp tiếp theo để không kẹt); hỗ trợ cả Claude Code lẫn Antigravity ([references/agents.md](references/agents.md)); pre-commit và GitHub Actions ở mức chuyên nghiệp; baseline để dự án đang có chỉ bị chặn lỗi mới.
 - **Backup:** đặt ở `_backup/` ở gốc, dọn bản quá 30 ngày vào thùng rác của Windows, macOS hoặc Linux sau khi hỏi.
 
 Quy định đầy đủ: [SKILL.md](SKILL.md) và [references/](references/).
 
 ## Cài đặt
 
-Yêu cầu: Claude Code, Python 3.8 trở lên, git (cho các kiểm liên quan tới git).
+Yêu cầu: Claude Code hoặc Antigravity, Python 3.8 trở lên, git (cho các kiểm liên quan tới git).
 
 Cài cho mọi dự án trên máy:
 
 ```powershell
+# Claude Code
 git clone https://github.com/sefxvn16/sefx-layout "$env:USERPROFILE\.claude\skills\sefx-layout"
+
+# Antigravity
+git clone https://github.com/sefxvn16/sefx-layout "$env:USERPROFILE\.gemini\config\skills\sefx-layout"
 ```
 
-Hoặc chỉ cho một dự án: clone vào `.claude/skills/sefx-layout` trong thư mục dự án.
+Hoặc chỉ cho một dự án: clone vào `.claude/skills/sefx-layout` (Claude Code) hoặc `.agents/skills/sefx-layout` (Antigravity) trong thư mục dự án. Chi tiết cấu hình riêng theo từng AI và cách bật song song: [references/agents.md](references/agents.md).
 
 ## Cách dùng
 
@@ -77,12 +81,13 @@ sefx-layout/
 │   ├── open-ledger.md       # Sổ giả định
 │   ├── i18n.md              # Đa ngôn ngữ
 │   ├── backup.md            # Backup và dọn backup
-│   ├── enforcement.md       # Cấu hình, script, hook, pre-commit, CI, baseline
+│   ├── enforcement.md       # Cấu hình, script, pre-commit, CI, baseline
+│   ├── agents.md            # Khai báo và hook riêng cho Claude Code, Antigravity
 │   ├── existing-project.md  # Rà soát, áp lần đầu, nâng mức
 │   └── profiles/            # game.md, web-app.md, backend-cli.md, data-ml.md
 ├── templates/               # AGENTS.md, CLAUDE.md, PROJECT_MAP.md, design-README.md, open.md,
-│                            # config.json, claude-settings.json, pre-commit, layout.yml, gitignore.txt
-├── scripts/                 # check_layout.py (chạy), hook.py (hook Claude Code) và các module kiểm
+│                            # config.json, claude-settings.json, agy-hooks.json, pre-commit, layout.yml, gitignore.txt
+├── scripts/                 # check_layout.py (chạy), hook.py (hook AI) và các module kiểm
 └── tests/                   # unittest: python -m unittest discover -s tests
 ```
 

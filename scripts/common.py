@@ -32,9 +32,9 @@ CONFIG_EXT = {".json", ".tscn", ".tres", ".cfg", ".toml", ".yaml", ".yml", ".god
               ".csproj", ".xml", ".env", ".gradle", ".plist"}
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build", "target",
              ".cache", ".idea"}
-SKIP_PATHS = {".claude/worktrees", ".claude/skills", ".claude/plugins"}
+SKIP_PATHS = {".claude/worktrees", ".claude/skills", ".claude/plugins", ".agents/skills", ".agents/plugins"}
 VENDOR_DIRS = {"vendor", "addons", "third_party", "ThirdParty", "Plugins"}
-ROOT_ALWAYS_OK = {".git", ".gitignore", ".gitattributes", ".claude", ".vscode", ".idea",
+ROOT_ALWAYS_OK = {".git", ".gitignore", ".gitattributes", ".claude", ".agents", ".vscode", ".idea",
                   SANDBOX_DIR, CONFIG_DIR, BACKUP_DIR}
 JUNK_FILES = {".DS_Store", "Thumbs.db", "desktop.ini"}
 TEST_DIRS = {"tests", "test", "__tests__", "spec", "fixtures", "testdata"}

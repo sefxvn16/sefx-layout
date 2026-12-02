@@ -89,6 +89,13 @@ class MapTests(Project):
         self.write("app/src/features/a/b.py")
         self.assertEqual(self.errors("map"), [])
 
+    def test_agents_and_claude_folders_exempt(self):
+        self.base()
+        self.write(".agents/hooks.json", "{}\n")
+        self.write(".agents/skills/demo/SKILL.md", "---\nname: demo\n---\n")
+        self.write(".claude/settings.json", "{}\n")
+        self.assertEqual(self.errors("map"), [])
+
 
 class RefTests(Project):
     def test_absolute_path_in_tests_and_comments_ignored(self):
@@ -244,6 +251,35 @@ class HookTests(Project):
         self.assertEqual(self.hook("stop", {"stop_hook_active": True}).returncode, 0)
         (self.root / "stray.txt").unlink()
         self.assertEqual(self.hook("stop", {}).returncode, 0)
+
+    def test_agy_pre_blocks_undeclared_folder(self):
+        self.base()
+        bad = self.hook("agy-pre", {"toolCall": {"name": "write_file",
+                                                "args": {"Path": str(self.root / "app/other/x.py")}}})
+        self.assertEqual(bad.returncode, 0)
+        bad_out = json.loads(bad.stdout.decode("utf-8"))
+        self.assertEqual(bad_out["decision"], "deny")
+        self.assertIn("app/other/", bad_out["reason"])
+        good = self.hook("agy-pre", {"toolCall": {"name": "write_file",
+                                                 "args": {"Path": str(self.root / "app/src/y.py")}}})
+        self.assertEqual(good.returncode, 0)
+        self.assertEqual(json.loads(good.stdout.decode("utf-8")), {"decision": "allow"})
+
+    def test_agy_stop_blocks_once_and_respects_cancel(self):
+        self.base()
+        self.write("stray.txt")
+        first = self.hook("agy-stop", {"continuationActive": False, "terminationReason": "NO_TOOL_CALL"})
+        self.assertEqual(first.returncode, 0)
+        first_out = json.loads(first.stdout.decode("utf-8"))
+        self.assertEqual(first_out["decision"], "continue")
+        self.assertIn("stray.txt", first_out["reason"])
+        second = self.hook("agy-stop", {"continuationActive": True, "terminationReason": "NO_TOOL_CALL"})
+        self.assertEqual(json.loads(second.stdout.decode("utf-8")), {})
+        canceled = self.hook("agy-stop", {"continuationActive": False, "terminationReason": "USER_CANCELED"})
+        self.assertEqual(json.loads(canceled.stdout.decode("utf-8")), {})
+        (self.root / "stray.txt").unlink()
+        clean = self.hook("agy-stop", {"continuationActive": False, "terminationReason": "NO_TOOL_CALL"})
+        self.assertEqual(json.loads(clean.stdout.decode("utf-8")), {})
 
 
 MAP_TREE = """```
