@@ -14,7 +14,8 @@ Danh mục **đóng** các thư mục và file của dự án. File hoặc thư 
 ├── .gitignore
 ├── <src>/             # Mã nguồn, tự đủ
 ├── design/            # Thiết kế đã chốt, chỉ mục ở design/README.md
-├── refs/              # Tham khảo, bản nháp, không có thẩm quyền
+├── refs/              # Tham khảo, bản nháp, bản ghi kiểm, không có thẩm quyền
+├── prototypes/        # Mỗi prototype một thư mục, tự đủ. Không có thì bỏ
 ├── _backup/           # Bản sao lưu, dọn sau 30 ngày
 └── .sandbox/          # File tạm. Gitignore
 ```
@@ -28,6 +29,7 @@ Danh mục **đóng** các thư mục và file của dự án. File hoặc thư 
 ```
 <src>/
 ├── <manifest>         # package.json, project.godot, pyproject.toml...
+│                      # Bố cục theo: <engine/framework, hoặc "tự đặt"> · Quy ước tên: <snake_case / kebab-case>
 ├── <thư mục code>/
 ├── <thư mục dữ liệu>/
 ├── locale/            # Khi có từ 2 ngôn ngữ: <mã>.json mỗi ngôn ngữ một file
@@ -64,6 +66,7 @@ design/
 | --- | --- |
 | `refs/drafts/` | Bản nháp dài chưa chốt, được mục trong `design/open.md` liên kết tới |
 | `refs/plan-archive/` | Phần `PLAN.md` đã xong, `<YYYY-MM>.md` |
+| `refs/evidence/` | Bản ghi kiểm: báo cáo, ảnh chụp, mã băm, nhật ký đo |
 | `refs/<nhóm>/` | <ý tưởng, ảnh mẫu, mockup, tài liệu ngoài> |
 
 ## 6. Những gì không được xuất hiện

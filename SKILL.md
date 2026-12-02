@@ -32,11 +32,14 @@ Gốc dự án chỉ chứa file điều phối và các thư mục theo vai tr�
 | Tiến độ | `PLAN.md` | Việc đang mở, việc tiếp theo. Dự án không theo dõi tiến độ bằng file thì bỏ |
 | Mã nguồn | do dự án đặt, ví dụ `app/` | Mọi thứ chương trình cần để build, chạy, test |
 | Thiết kế đã chốt | `design/` | Quy định phải theo: gameplay, cốt truyện và nhân vật, UI/UX, nhận diện thương hiệu, công nghệ. Có `README.md` chỉ mục và sổ giả định `open.md` |
-| Tài liệu tham khảo | `refs/` | Ý tưởng, ảnh mẫu, mockup, nghiên cứu, bản nháp, tài liệu bên ngoài. Không phải luật hiện hành |
+| Tài liệu tham khảo | `refs/` | Ý tưởng, ảnh mẫu, mockup, nghiên cứu, bản nháp, tài liệu bên ngoài; bản ghi kiểm (báo cáo, ảnh chụp, mã băm, nhật ký đo) ở `refs/evidence/`. Không phải luật hiện hành |
+| Prototype | `prototypes/<tên>/` | Mỗi prototype tự đủ, bên trong tự do. Mã nguồn và prototype không import qua lại. Không có prototype thì bỏ |
 | Bản sao lưu | `_backup/` | Mục Dọn backup |
 | File tạm | `.sandbox/` | Gitignore, dọn khi xong việc |
 
-Cấp gốc chia theo thẩm quyền (`design/` phải theo, `refs/` không bắt buộc); bên trong `design/` chia theo chủ đề, mỗi chủ đề một thư mục con khai trong `PROJECT_MAP.md`. Ví dụ game: `gameplay/`, `narrative/` (cốt truyện, nhân vật, lore), `ux/`, `brand/`, `tech/`; app: `product/`, `ux/`, `brand/`, `tech/`. Cốt truyện và nhân vật đã chốt là luật như gameplay, nên nằm trong `design/`, không nằm trong `refs/`. Tên thư mục không có dấu cách (`game-design/`, không `Game Design/`), vì dấu cách làm hỏng liên kết Markdown và lệnh shell.
+Cấp gốc chia theo thẩm quyền (`design/` phải theo, `refs/` không bắt buộc); bên trong `design/` chia theo chủ đề, mỗi chủ đề một thư mục con khai trong `PROJECT_MAP.md`. Ví dụ game: `gameplay/`, `narrative/` (cốt truyện, nhân vật, lore), `ux/`, `brand/`, `tech/`; app: `product/`, `ux/`, `brand/`, `tech/`. Cốt truyện và nhân vật đã chốt là luật như gameplay, nên nằm trong `design/`, không nằm trong `refs/`. Tên thư mục không có dấu cách (`game-design/`, không `Game Design/`), vì dấu cách làm hỏng liên kết Markdown và lệnh shell. Tên thư mục nói vai trò: không tạo `misc/`, `temp/`, `old/`, `new/`, `utils2/`.
+
+Bên trong thư mục mã nguồn: engine hoặc framework có bố cục chính thức (Godot, Unity, Next.js, Vite...) thì theo bố cục đó và ghi trong `PROJECT_MAP.md` là theo engine nào; không dựng cây riêng chồng lên. Quy ước tên file theo engine nếu engine có (Godot: `snake_case`), còn lại `kebab-case`, ghi một quy ước duy nhất trong `PROJECT_MAP.md`.
 
 Ngoài ra chỉ có `CLAUDE.md`, `README.md`, `LICENSE`, `.gitignore`, `.gitattributes` và thư mục cấu hình công cụ (`.git/`, `.claude/`, `.github/`, `.vscode/`). Ảnh, ghi chú, bản xuất, file nháp không nằm rời ở gốc. Thư mục bản build, nếu có, khai trong `PROJECT_MAP.md` và gitignore.
 
@@ -74,6 +77,7 @@ File trong `design/` chỉ chứa nội dung người dùng đã chốt. Giả �
 
 - Bản nháp dài (một chương truyện, hồ sơ nhân vật, mockup) đặt ở `refs/drafts/`, mục sổ liên kết tới; chốt thì chuyển vào `design/`.
 - File trong `design/` ngoài sổ không chứa "giả định", "chưa chốt", "TBD"; script cảnh báo khi gặp.
+- Danh mục hạng mục đã chốt (danh sách tính năng, danh sách màn hình) được kèm trạng thái và bằng chứng của từng mục, vì trạng thái gắn với chính mục đó. Tiến độ chung vẫn ở `PLAN.md`.
 
 Nhẹ hay nặng, theo chi phí hoàn tác:
 
@@ -99,6 +103,7 @@ Thư mục mã nguồn tự đủ: copy nó sang máy khác là build, chạy, t
 
 - Cấm trỏ ra ngoài thư mục mã nguồn dưới mọi hình thức: `../` vượt khỏi thư mục, đường dẫn tuyệt đối của máy (`C:\...`, `/Users/...`), symlink, biến môi trường trỏ tới thư mục ngoài, và đọc `design/` hay `refs/` lúc chạy hoặc lúc test.
 - File cần dùng từ nơi khác (thư viện tự viết, asset, bảng dữ liệu): copy vào thư mục vendor của mã nguồn (`vendor/`, hoặc thư mục engine quy định như `addons/` của Godot), thêm một dòng ghi nguồn và ngày copy vào `README.md` của thư mục vendor. Không sửa nội dung vendor; cần sửa thì copy lại từ nguồn. Plugin do dự án tự viết mà engine bắt đặt trong `addons/` thì ghi rõ trong `PROJECT_MAP.md` là mã dự án; script coi `addons/` là vendor nên không kiểm ngưỡng phần này, kiểm tay.
+- Asset bên thứ ba (ảnh, model, âm thanh, font): mỗi file một dòng nguồn và license trong `CREDITS.md` ở thư mục tài sản.
 - Thư viện cài qua trình quản lý gói (npm, pip, cargo...) được dùng, với điều kiện khai trong manifest nằm trong thư mục mã nguồn.
 - Dữ liệu chương trình đọc (cấu hình, chỉ số, chuỗi hiển thị) nằm trong thư mục mã nguồn. Tài liệu thiết kế là đầu vào cho người và agent, không phải cho mã nguồn.
 - Bí mật (khóa API, mật khẩu) không nằm trong repo: dùng file `.env` trong thư mục mã nguồn, gitignore, kèm `.env.example` không chứa giá trị thật.
@@ -107,27 +112,13 @@ Thư mục mã nguồn tự đủ: copy nó sang máy khác là build, chạy, t
 
 ## Đa ngôn ngữ
 
-Áp khi giao diện có từ 2 ngôn ngữ trở lên, hoặc đã định có. Mục tiêu: người không đọc code vẫn sửa và đối chiếu được bản dịch.
-
-**File ngôn ngữ**
+Áp khi giao diện có từ 2 ngôn ngữ trở lên, hoặc đã định có. Mục tiêu: người không đọc code vẫn sửa và đối chiếu được bản dịch. Mục này chỉ quy định file ngôn ngữ; cách app chọn và đổi ngôn ngữ thuộc thiết kế sản phẩm.
 
 - Chuỗi hiển thị cho người dùng không viết trong code. Mỗi ngôn ngữ một file `<src>/locale/<mã>.json`, mã theo BCP 47 (`en`, `vi`, `pt-BR`). Code chỉ gọi khóa, ví dụ `tr("menu.start")`. Nền tảng có định dạng dịch riêng (gettext `.po`, Android `values-<mã>/strings.xml`) thì dùng định dạng đó, vẫn một file một ngôn ngữ; script chỉ kiểm file JSON.
 - Khóa bằng tiếng Anh, chữ thường, phân nhóm bằng dấu chấm theo màn hoặc tính năng (`menu.start`, `battle.victory`). Không lấy câu gốc làm khóa.
 - Một ngôn ngữ gốc, mặc định `en`, ghi trong `PROJECT_MAP.md`. Các file khác có đúng bộ khóa của file gốc. Thêm khóa thì thêm vào mọi file cùng lúc; chưa dịch thì bỏ khóa đó khỏi file ngôn ngữ đích để lúc chạy lấy chuỗi gốc, script báo thiếu. Đổi tên hoặc xóa khóa thì sửa mọi file và mọi chỗ gọi.
-- Giá trị thay đổi trong câu dùng chỗ trống có tên (`"Còn {count} lượt"`), không ghép chuỗi trong code, vì thứ tự từ mỗi ngôn ngữ khác nhau. Số, ngày, tiền và số nhiều định dạng bằng API của nền tảng theo ngôn ngữ đang dùng.
+- Giá trị thay đổi trong câu dùng chỗ trống có tên (`"Còn {count} lượt"`), không ghép chuỗi trong code, vì thứ tự từ mỗi ngôn ngữ khác nhau.
 - File ngôn ngữ là dữ liệu, miễn ngưỡng dòng. Quá 40.000 ký tự thì tách theo khu vực, `locale/<mã>/<khu vực>.json`, mọi ngôn ngữ cùng bộ file.
-
-**Chọn ngôn ngữ lúc chạy**, theo thứ tự:
-
-1. Người dùng đã tự chọn: dùng lựa chọn đã lưu. Không bao giờ để việc tự dò ghi đè lựa chọn này.
-2. Chưa chọn: lấy danh sách ngôn ngữ ưu tiên của hệ điều hành hoặc trình duyệt, chọn ngôn ngữ đầu tiên dự án hỗ trợ; khớp cả mã chính (`vi-VN` → `vi`).
-3. Hệ thống không cho biết hoặc không có ngôn ngữ nào được hỗ trợ: đoán theo múi giờ của máy (`Asia/Ho_Chi_Minh` → `vi`). Bảng múi giờ → ngôn ngữ đặt trong dữ liệu, không viết cứng trong code.
-4. Vẫn không xác định được: dùng ngôn ngữ gốc.
-
-Ngôn ngữ hệ thống đứng trước múi giờ vì đó là lựa chọn người dùng đã đặt cho máy; múi giờ chỉ cho biết vị trí, không cho biết người dùng đọc tiếng gì.
-
-- Chỉ lưu khi người dùng tự chọn, vào chỗ lưu cài đặt của ứng dụng (file cài đặt, `localStorage`). Kết quả tự dò không lưu, để lần sau dò lại theo máy đang dùng.
-- Có mục đổi ngôn ngữ trong cài đặt; tên mỗi ngôn ngữ hiển thị bằng chính ngôn ngữ đó ("Tiếng Việt", "English"). Đổi xong áp dụng ngay hoặc báo rõ khi nào áp dụng.
 
 ## Ngưỡng
 
@@ -149,6 +140,7 @@ Chạm ngưỡng "Báo": được sửa tiếp, nhưng nêu trong câu trả l�
 
 - Tách theo chủ đề hoặc trách nhiệm, mỗi phần một file, thêm một dòng chỉ mục cho từng phần. Không nén chữ, viết tắt hay bỏ ý để lọt ngưỡng.
 - Tài liệu dài dạng sổ (quyết định, câu hỏi mở): tách theo khối có mã, file chỉ mục giữ bảng "mã → file".
+- Danh mục thực thể (nhân vật, quái, vật phẩm, màn chơi, trang): mỗi loại một file gồm một bảng tổng (mỗi thực thể một dòng) và mỗi thực thể một mục `###`. Thực thể nào riêng nó dài trên 100 dòng mới tách thành `<loại>/<tên>.md`.
 - `PLAN.md`: chặng hoặc mục đã xong chuyển nguyên văn sang `refs/plan-archive/<YYYY-MM>.md`, `PLAN.md` chỉ giữ phần đang mở và một dòng trỏ tới lưu trữ.
 - Mã nguồn: tách thành file hoặc module con theo trách nhiệm, giữ giao diện công khai không đổi, chuyển test theo.
 

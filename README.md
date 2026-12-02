@@ -20,7 +20,8 @@ Skill viết bằng tiếng Việt, dùng cho dự án mức trung bình (dùng 
 - **Chỉ mục "Đọc khi nào":** bảng "tình huống → file cần đọc", không có file tài liệu mồ côi.
 - **Mã nguồn độc lập:** cấm `../` vượt ra ngoài, đường dẫn tuyệt đối, symlink; file cần dùng thì copy vào `vendor/`.
 - **Ngưỡng kích thước** theo dòng và ký tự cho từng loại file, kèm cách tách theo chủ đề và giới hạn chống tách vụn.
-- **Đa ngôn ngữ:** từ 2 ngôn ngữ trở lên thì chuỗi hiển thị tách ra `locale/<mã>.json`, mỗi ngôn ngữ một file cùng bộ khóa tiếng Anh, để sửa tay và đối chiếu được. Ngôn ngữ tự chọn theo hệ thống, rồi theo múi giờ; người dùng đã đổi thì giữ nguyên.
+- **Đa ngôn ngữ:** từ 2 ngôn ngữ trở lên thì chuỗi hiển thị tách ra `locale/<mã>.json`, mỗi ngôn ngữ một file cùng bộ khóa tiếng Anh, để sửa tay và đối chiếu được. Skill chỉ quy định file; cách app chọn ngôn ngữ thuộc thiết kế sản phẩm.
+- **Prototype và tài sản:** prototype tách ở `prototypes/<tên>/`, không import qua lại với mã nguồn; asset bên thứ ba ghi nguồn và license trong `CREDITS.md`.
 - **Dự án đang có:** chỉ báo cáo và đề xuất, không tự tách hay di chuyển file.
 - **Dọn backup quá 30 ngày:** liệt kê, hỏi người dùng, chuyển vào Recycle Bin, không xóa hẳn.
 - **Script kiểm tra** `scripts/check_layout.py`: chỉ đọc, không sửa hay xóa file nào. Có kiểm khóa lệch giữa các file ngôn ngữ và chuỗi có dấu còn sót trong code.
