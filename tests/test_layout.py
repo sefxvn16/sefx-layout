@@ -78,6 +78,17 @@ class MapTests(Project):
         self.assertTrue(any(w.startswith("[depth] a/b/c/d/e") for w in warns))
         self.assertFalse(any("app/" in w for w in warns))
 
+    def test_three_space_tree_indent(self):
+        self.base()
+        tree = (
+            "```\nproj/\n├── CLAUDE.md\n├── AGENTS.md\n├── PROJECT_MAP.md\n├── README.md\n"
+            "├── app/\n│  ├── src/\n│  │  └── features/  # (mở)\n│  └── tests/\n"
+            "├── design/\n│  └── gameplay/\n└── refs/\n```\n"
+        )
+        self.write("PROJECT_MAP.md", tree)
+        self.write("app/src/features/a/b.py")
+        self.assertEqual(self.errors("map"), [])
+
 
 class RefTests(Project):
     def test_absolute_path_in_tests_and_comments_ignored(self):
@@ -102,6 +113,12 @@ class RefTests(Project):
         self.base()
         self.write("AGENTS.md", "# A\n\n`@design/README.md`\n")
         self.assertTrue(any("design/README.md" in e for e in self.errors("orphan")))
+
+    def test_md_link_in_code_ignored(self):
+        self.base()
+        self.write("design/gameplay/core.md", "Ví dụ `[broken](nope.md)` và:\n```markdown\n[broken](also-nope.md)\n```\n")
+        self.write("design/README.md", "- [core](gameplay/core.md)\n- [open](open.md)\n")
+        self.assertEqual(self.errors("link"), [])
 
     def test_unsettled_markers(self):
         self.base()
@@ -151,6 +168,11 @@ class FileTests(Project):
     def test_tracked_env_and_gitignore(self):
         self.base()
         self.git_init()
+        warns = self.warnings("gitignore")
+        self.assertTrue(any("_backup/" in w for w in warns))
+        self.assertTrue(any(".sandbox/" in w for w in warns))
+        self.write(".gitignore", "_backup/\n.sandbox/\n")
+        self.assertEqual(self.warnings("gitignore"), [])
         self.write("app/.env", "KEY=1\n")
         self.write("app/.env.example", "KEY=\n")
         (self.root / "_backup").mkdir()
@@ -158,7 +180,7 @@ class FileTests(Project):
         self.git("add", "-A")
         errs = self.errors("secret")
         self.assertEqual(len(errs), 1)
-        self.assertTrue(self.warnings("gitignore"))
+        self.assertEqual(self.warnings("gitignore"), [])
 
     def test_notebook_outputs(self):
         self.base()
@@ -181,6 +203,9 @@ class ConfigAndBaselineTests(Project):
         with self.assertRaises(check_layout.ConfigError):
             check_layout.build_config(self.root)
         self.base({"design": ["missing"]})
+        with self.assertRaises(check_layout.ConfigError):
+            check_layout.build_config(self.root)
+        self.write(".sefx-layout/config.json", "{bad json")
         with self.assertRaises(check_layout.ConfigError):
             check_layout.build_config(self.root)
 

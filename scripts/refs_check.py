@@ -87,9 +87,13 @@ def link_target(base: Path, target: str) -> Path | None:
     return (base / target).resolve() if target else None
 
 
+def strip_code(text: str) -> str:
+    return RE_SPAN.sub("", RE_FENCE.sub("", text))
+
+
 def imports(text: str) -> list[str]:
     """@path imports as Claude Code reads them: not inside code spans or fences."""
-    text = RE_SPAN.sub("", RE_FENCE.sub("", text))
+    text = strip_code(text)
     out = []
     for m in RE_IMPORT.finditer(text):
         t = m.group(1).replace("\\ ", " ").rstrip(".,;:")
@@ -119,7 +123,8 @@ def check_links(cfg: Config, rep: Report) -> None:
             continue
         reached.add(p)
         text = read_text(p) or ""
-        targets = [link_target(p.parent, t) for t in RE_MD_LINK.findall(text)]
+        plain = strip_code(text)
+        targets = [link_target(p.parent, t) for t in RE_MD_LINK.findall(plain)]
         targets += [link_target(p.parent, t) for t in imports(text)]
         targets += [mention_target(root, p.parent, t) for t in RE_CODE_PATH.findall(text)]
         for q in targets:
@@ -132,7 +137,8 @@ def check_links(cfg: Config, rep: Report) -> None:
     plan = root / "PLAN.md"
     for p in sorted(reached | ({plan.resolve()} if plan.is_file() else set())):
         text = read_text(p) or ""
-        for raw in RE_MD_LINK.findall(text):
+        plain = strip_code(text)
+        for raw in RE_MD_LINK.findall(plain):
             q = link_target(p.parent, raw)
             if q is not None and not q.exists():
                 rep.error("link", rel(root, p), f"broken link {raw}")

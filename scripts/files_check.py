@@ -124,7 +124,7 @@ def check_git_hygiene(cfg: Config, rep: Report) -> None:
         if name.startswith(".env") and name not in ENV_SAFE:
             rep.error("secret", r, "environment file is tracked by git; untrack it and gitignore it")
     for d in (BACKUP_DIR, SANDBOX_DIR):
-        if (cfg.root / d).is_dir() and git_ignored(cfg.root, d) is False:
+        if git_ignored(cfg.root, d + "/") is False:
             rep.warn("gitignore", d + "/", "not gitignored")
 
 

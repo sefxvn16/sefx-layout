@@ -19,6 +19,7 @@ MAP_SECTION_TITLES = ("sơ đồ", "map")
 OPEN_MARKERS = ("(mở)", "(open)")
 
 RE_FENCE = re.compile(r"```[^\n]*\n(.*?)```", re.S)
+RE_INDENT = re.compile(r"[│|]\s{2,3}|\s{3,4}")
 RE_TREE = re.compile(r"^(?P<pre>(?:[│|]\s{2,3}|\s{3,4})*)(?:├──|└──|\|--|`--)\s+(?P<name>[^\s#]+)(?P<rest>.*)$")
 RE_BASE = re.compile(r"^(?P<name>[^\s│├└#|]\S*/)\s*(?:#.*)?$")
 RE_TABLE_DIR = re.compile(r"`([^`\s]+/)`")
@@ -98,7 +99,7 @@ def parse_map(text: str, source: str) -> MapSpec:
             t = RE_TREE.match(ln)
             if not t:
                 continue
-            depth = len(t.group("pre").replace("│", "|")) // 4
+            depth = len(RE_INDENT.findall(t.group("pre")))
             raw = t.group("name")
             parts = clean(raw)
             if not parts:

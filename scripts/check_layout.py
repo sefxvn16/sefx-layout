@@ -37,10 +37,25 @@ class ConfigError(Exception):
     pass
 
 
+def load_config_json(root: Path, cfg_path: Path, explicit: bool) -> dict:
+    if not cfg_path.is_file():
+        if explicit:
+            raise ConfigError(f"config file not found: {cfg_path}")
+        return {}
+    try:
+        data = json.loads(cfg_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise ConfigError(f"invalid config {rel(root, cfg_path)}: {e}") from e
+    if not isinstance(data, dict):
+        raise ConfigError(f"config {rel(root, cfg_path)} must be a JSON object")
+    return data
+
+
 def build_config(root: Path, args: argparse.Namespace | None = None) -> Config:
     a = args or argparse.Namespace(config=None, src=[], profile=None, tier=None, design=[], refs=[],
                                    base_lang=None, backup_days=None, allow=None)
-    raw = load_json_file(Path(a.config) if a.config else root / CONFIG_DIR / CONFIG_NAME)
+    cfg_path = Path(a.config) if a.config else root / CONFIG_DIR / CONFIG_NAME
+    raw = load_config_json(root, cfg_path, bool(a.config))
     cfg = Config(root=root)
     cfg.tier = a.tier or raw.get("tier", "medium")
     if cfg.tier not in TIERS:
