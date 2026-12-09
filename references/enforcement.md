@@ -1,5 +1,7 @@
 # Ép luật: script, hook, pre-commit, CI
 
+Mục lục: [Dựng mới](#dựng-mới) · [`config.json`](#configjson) · [Lệnh](#lệnh) · [Đọc kết quả](#đọc-kết-quả) · [Hook AI](#hook-ai) · [Pre-commit và CI](#pre-commit-và-ci-mức-pro) · [Baseline](#baseline) · [Cập nhật script](#cập-nhật-script)
+
 Quy định chỉ nằm trong văn bản thì AI có thể quên. Dự án dùng skill này có bản copy script trong `.sefx-layout/scripts/` để kiểm cùng một cách trên mọi máy: hook Claude Code chặn lúc làm, pre-commit chặn lúc commit, CI chặn lúc push.
 
 ## Dựng mới

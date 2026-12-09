@@ -84,10 +84,11 @@ sefx-layout/
 │   ├── enforcement.md       # Cấu hình, script, pre-commit, CI, baseline
 │   ├── agents.md            # Khai báo và hook riêng cho Claude Code, Antigravity
 │   ├── existing-project.md  # Rà soát, áp lần đầu, nâng mức
+│   ├── skill-plugin.md      # Thư mục skill/plugin Claude: cấu trúc, ngưỡng, tự đủ, đóng gói
 │   └── profiles/            # game.md, web-app.md, backend-cli.md, data-ml.md
 ├── templates/               # AGENTS.md, CLAUDE.md, PROJECT_MAP.md, design-README.md, open.md,
 │                            # config.json, claude-settings.json, agy-hooks.json, pre-commit, layout.yml, gitignore.txt
-├── scripts/                 # check_layout.py (chạy), hook.py (hook AI) và các module kiểm
+├── scripts/                 # check_layout.py (chạy; --skill cho thư mục skill/plugin), hook.py (hook AI) và các module kiểm
 └── tests/                   # unittest: python -m unittest discover -s tests
 ```
 
@@ -97,6 +98,7 @@ sefx-layout/
 - [Tài liệu Claude Code về hook](https://code.claude.com/docs/en/hooks): `PreToolUse` và `Stop` chặn bằng mã thoát 2; `stop_hook_active` để tránh lặp.
 - [Tài liệu Claude Code về công cụ](https://code.claude.com/docs/en/tools-reference): mỗi lần đọc tối đa 25.000 token.
 - GitHub cảnh báo file trên 50 MB và chặn file trên 100 MB.
+- Skill và plugin: [Skills](https://code.claude.com/docs/en/skills), [Agent Skills best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices), [Plugins reference](https://code.claude.com/docs/en/plugins-reference); chi tiết trong [references/skill-plugin.md](references/skill-plugin.md).
 - Cách đặt ngưỡng và kiểm bằng máy tham khảo từ [rinde/bevy_stagecraft](https://github.com/rinde/bevy_stagecraft), [near/mpc](https://github.com/near/mpc), [generalbots/generalbots](https://github.com/generalbots/generalbots), [gke-labs/kube-agents](https://github.com/gke-labs/kube-agents), [ostendorf-cloud/workflows](https://github.com/ostendorf-cloud/workflows).
 
 Ngưỡng tính theo ký tự, không theo byte, vì chữ tiếng Việt có dấu chiếm 2–3 byte. Đo tay bằng `LC_ALL=C.UTF-8 wc -m <file>`: không có locale UTF-8 (mặc định của Git Bash trên Windows), `wc -m` trả số byte.

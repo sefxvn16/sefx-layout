@@ -12,7 +12,7 @@ from pathlib import Path
 
 import profiles
 
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 CONFIG_DIR = ".sefx-layout"
 CONFIG_NAME = "config.json"
 BASELINE_NAME = "baseline.json"

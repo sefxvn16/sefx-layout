@@ -13,6 +13,7 @@ Usage:
                          [--design DIR] [--refs DIR] [--base-lang en]
                          [--mode warn|fail] [--new-only] [--write-baseline]
                          [--backup-days 30] [--allow FILE] [--config FILE]
+  python check_layout.py <skill or plugin folder> --skill [--mode fail]
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ import layout_map  # noqa: E402
 import locale_check  # noqa: E402
 import profiles  # noqa: E402
 import refs_check  # noqa: E402
+import skill_check  # noqa: E402
 from common import (BASELINE_NAME, CONFIG_DIR, CONFIG_NAME, TIERS, VERSION, Config, Report,  # noqa: E402
                     Source, baseline_key, fmt, load_json_file, read_text, rel)
 
@@ -159,6 +161,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--write-baseline", action="store_true", help=f"record current errors in {CONFIG_DIR}/{BASELINE_NAME}")
     ap.add_argument("--backup-days", type=int)
     ap.add_argument("--allow", help="file of glob patterns (relative to root) to skip")
+    ap.add_argument("--skill", action="store_true", help="root is a Claude skill or plugin folder")
     ap.add_argument("--version", action="version", version=f"sefx-layout {VERSION}")
     return ap.parse_args(argv)
 
@@ -171,6 +174,10 @@ def main(argv: list[str] | None = None) -> int:
     if not root.is_dir():
         print(f"error: {root} is not a folder", file=sys.stderr)
         return 2
+    if a.skill:
+        rep = skill_check.run(root)
+        print_report(rep)
+        return 1 if a.mode == "fail" and rep.errors else 0
     try:
         cfg = build_config(root, a)
     except ConfigError as e:

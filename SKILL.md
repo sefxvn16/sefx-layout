@@ -1,6 +1,6 @@
 ---
 name: sefx-layout
-description: 'Quy định cấu trúc thư mục theo mức dự án (trung bình, chuyên nghiệp) và thể loại (game, web/app, backend/CLI, data/ML), danh mục thư mục đóng, ngưỡng kích thước, mã nguồn độc lập, tách thiết kế đã chốt khỏi giả định, file đa ngôn ngữ, backup, và ép luật bằng script, hook, pre-commit, CI, để AI tìm đúng file và đọc ít mà đủ. Dùng khi dựng dự án, tạo file hoặc thư mục, thêm tài liệu hoặc ngôn ngữ, ghi giả định hoặc chốt thiết kế, file quá dài, rà soát cấu trúc repo, dọn backup, nâng mức dự án; kể cả khi chỉ nói "sắp xếp lại dự án". Không dùng cho dự án đơn giản (script, prototype, dùng một lần), thư mục skill hay plugin, viết nội dung kế hoạch hoặc instruction, hay kiến trúc code bên trong mã nguồn.'
+description: 'Cấu trúc thư mục dự án theo mức (trung bình, chuyên nghiệp) và thể loại (game, web/app, backend/CLI, data/ML), cả thư mục skill/plugin Claude: sơ đồ đóng, ngưỡng kích thước, tách đã chốt khỏi giả định, đa ngôn ngữ, backup, ép luật bằng script và hook. Dùng khi dựng dự án, tạo file/thư mục, file quá dài, rà soát hay sắp xếp lại repo, đóng gói skill/plugin. Không dùng cho script dùng một lần, nội dung kế hoạch hay kiến trúc code bên trong.'
 ---
 
 # sefx-layout
@@ -18,6 +18,7 @@ Mục tiêu: AI mở một file chỉ mục nhỏ, biết ngay file nào cần �
 | Dựng mới, cài pre-commit, CI, chạy hoặc cập nhật script, đọc kết quả script | [references/enforcement.md](references/enforcement.md) |
 | Cài hook hoặc khai báo theo từng AI (Claude Code, Antigravity) | [references/agents.md](references/agents.md) |
 | Rà soát dự án đang có, áp skill lần đầu, nâng mức | [references/existing-project.md](references/existing-project.md) |
+| Dựng, rà soát hoặc đóng gói thư mục skill/plugin Claude (thay cho Bước 1–2) | [references/skill-plugin.md](references/skill-plugin.md) |
 
 ## Bước 1: mức dự án
 
