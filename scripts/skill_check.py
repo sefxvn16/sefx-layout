@@ -28,7 +28,8 @@ PRIVATE_PATH = re.compile(r"\b[A-Za-z]:[\\/](?:Users[\\/](?![.<])[\w-][\w.-]*|My
 PLUGIN_ROOT_REF = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\s\"']+)")
 SOURCES_NAME = "sources.md"
 _FILE_EXT = r"\.(?:md|py|mjs|js|ts|json|ya?ml|txt|gd|cs)\b"
-FILE_REF = re.compile(rf"\]\([^)\s]+{_FILE_EXT}[^)]*\)|https?://\S+{_FILE_EXT}")  # links to a file, not plain names
+# links to a file, not plain names; a URL needs a path after the host (https://agents.md is a site)
+FILE_REF = re.compile(rf"\]\((?!https?://[^/)\s]+\))[^)\s]+{_FILE_EXT}[^)]*\)|https?://[^/\s)]+/\S*{_FILE_EXT}")
 HARD_RULES = re.compile(r"^(#{1,6})\s*(?:quy tắc cứng|hard rules)\b", re.I | re.M)
 
 
