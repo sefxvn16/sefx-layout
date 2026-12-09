@@ -91,7 +91,7 @@ Kiểm dựa vào git (LFS, `.env`, gitignore) bỏ qua khi thư mục không ph
 
 `scripts/hook.py` dùng chung phần kiểm tra cho cả Claude Code (`.claude/settings.json`) và Antigravity (`.agents/hooks.json`), chỉ khác lớp giao thức:
 
-- `PreToolUse`: chặn tạo file mới ở thư mục hoặc file gốc chưa khai. File có sẵn, `_backup/`, `.sandbox/`, `.claude/`, `.agents/`, vendor và bên trong prototype được cho qua.
+- `PreToolUse`: chặn tạo file mới ở thư mục hoặc file gốc chưa khai. File có sẵn, `_backup/`, `.sandbox/`, `.claude/`, `.agents/`, `.studio/`, vendor và bên trong prototype được cho qua.
 - `Stop`: giữ phiên làm việc khi còn lỗi ngoài baseline (luôn cho qua ở lần lặp kế tiếp để không treo vòng lặp). Lỗi do lượt làm việc gây ra thì sửa; lỗi có từ trước thì báo và đề xuất.
 
 Chi tiết cài đặt, payload, mã thoát và cách thử tay theo từng AI: [agents.md](agents.md).

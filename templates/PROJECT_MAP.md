@@ -11,7 +11,8 @@ Mức: chuyên nghiệp. Cấu hình kiểm: `.sefx-layout/config.json`.
 ├── CLAUDE.md          # Một dòng: @AGENTS.md
 ├── AGENTS.md          # Quy định cứng, bảng "Đọc khi nào"
 ├── PROJECT_MAP.md     # File này
-├── PLAN.md            # Tiến độ
+├── PLAN.md            # Tiến độ; khi tách thì là chỉ mục của plans/
+├── plans/             # Kế hoạch từng task lớn tách từ PLAN.md. Không có thì bỏ
 ├── README.md          # Giới thiệu cho người
 ├── CHANGELOG.md
 ├── LICENSE
@@ -24,7 +25,7 @@ Mức: chuyên nghiệp. Cấu hình kiểm: `.sefx-layout/config.json`.
 └── prototypes/        # (mở) Mỗi prototype một thư mục, tự đủ. Không có thì bỏ
 ```
 
-Luôn được phép, không cần khai: `.git/`, `.gitignore`, `.gitattributes`, `.claude/`, `.agents/`, `.vscode/`, `.idea/`, `.sefx-layout/`, `_backup/` (gitignore), `.sandbox/` (gitignore).
+Luôn được phép, không cần khai: `.git/`, `.gitignore`, `.gitattributes`, `.claude/`, `.agents/`, `.studio/`, `.vscode/`, `.idea/`, `.sefx-layout/`, `_backup/` (gitignore), `.sandbox/` (gitignore).
 
 ## 2. Ranh giới mã nguồn
 
@@ -51,7 +52,7 @@ Ngôn ngữ gốc: `en`. Các ngôn ngữ: <`en`, `vi`, ...>.
 | --- | --- |
 | `<src>/<thư mục>/` | <một câu> |
 
-Chiều phụ thuộc: <tầng A> ← <tầng B>. Cấm gọi ngược chiều.
+Chiều phụ thuộc: <tầng A> ← <tầng B>. Cấm gọi ngược chiều. Dự án có sổ module máy đọc được (ví dụ `.studio/modules.json`): chỉ trỏ tới sổ đó, không chép lại chiều phụ thuộc ở đây.
 
 ## 4. `design/`
 
@@ -61,6 +62,7 @@ Chỉ chứa nội dung chủ dự án đã nói rõ là chốt. Danh mục file
 design/
 ├── README.md          # Chỉ mục "Đọc khi nào"
 ├── open.md            # Sổ giả định và nội dung chưa chốt
+├── specs/             # Spec theo tính năng: hành vi, quy tắc, tiêu chí nghiệm thu. Không có thì bỏ
 └── <chủ đề>/          # Theo profile
 ```
 

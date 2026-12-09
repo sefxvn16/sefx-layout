@@ -12,7 +12,7 @@ from pathlib import Path
 
 import profiles
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 CONFIG_DIR = ".sefx-layout"
 CONFIG_NAME = "config.json"
 BASELINE_NAME = "baseline.json"
@@ -34,8 +34,8 @@ SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "bu
              ".cache", ".idea"}
 SKIP_PATHS = {".claude/worktrees", ".claude/skills", ".claude/plugins", ".agents/skills", ".agents/plugins"}
 VENDOR_DIRS = {"vendor", "addons", "third_party", "ThirdParty", "Plugins"}
-ROOT_ALWAYS_OK = {".git", ".gitignore", ".gitattributes", ".claude", ".agents", ".vscode", ".idea",
-                  SANDBOX_DIR, CONFIG_DIR, BACKUP_DIR}
+ROOT_ALWAYS_OK = {".git", ".gitignore", ".gitattributes", ".claude", ".agents", ".studio", ".vscode",
+                  ".idea", SANDBOX_DIR, CONFIG_DIR, BACKUP_DIR}
 JUNK_FILES = {".DS_Store", "Thumbs.db", "desktop.ini"}
 TEST_DIRS = {"tests", "test", "__tests__", "spec", "fixtures", "testdata"}
 CROWD_EXEMPT = {"assets", "data", "fixtures", "locale", "locales", "i18n", "lang", "maps",

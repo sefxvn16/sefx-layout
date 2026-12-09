@@ -64,9 +64,9 @@ Gốc chỉ chứa file điều phối và các thư mục theo vai trò dưới
 | --- | --- | --- |
 | Quy định cứng cho agent | `AGENTS.md` | Luật áp cho mọi thay đổi, bảng "Đọc khi nào", mục Sơ đồ (mức trung bình). Không chứa thiết kế, tiến độ |
 | Sơ đồ (chuyên nghiệp) | `PROJECT_MAP.md` | Thư mục được phép tồn tại, vai trò, ranh giới, điều cấm |
-| Tiến độ | `PLAN.md` | Việc đang mở, việc tiếp theo |
+| Tiến độ | `PLAN.md`, `plans/` | Việc đang mở, việc tiếp theo. `PLAN.md` quá lớn thì thành chỉ mục, mỗi task lớn một file trong `plans/` (cách chia do skill lập kế hoạch quy định) |
 | Mã nguồn | do dự án đặt, ví dụ `app/` | Mọi thứ chương trình cần để build, chạy, test |
-| Thiết kế đã chốt | `design/` | Quy định phải theo, chia chủ đề theo profile. Có `README.md` chỉ mục và sổ giả định `open.md` |
+| Thiết kế đã chốt | `design/` | Quy định phải theo, chia chủ đề theo profile. Có `README.md` chỉ mục và sổ giả định `open.md`. Spec theo tính năng (hành vi, tiêu chí nghiệm thu) ở `design/specs/` |
 | Tài liệu tham khảo | `refs/` | Ý tưởng, ảnh mẫu, mockup, nghiên cứu, bản nháp (`refs/drafts/`), bản ghi kiểm (`refs/evidence/`), lưu trữ kế hoạch (`refs/plan-archive/`). Không phải luật |
 | Tài liệu cho người dùng | `docs/` | Hướng dẫn dùng, tài liệu API công khai. Chỉ mức chuyên nghiệp |
 | Prototype | `prototypes/<tên>/` | Mỗi prototype tự đủ, bên trong tự do. Mã nguồn và prototype không import qua lại |
@@ -74,7 +74,7 @@ Gốc chỉ chứa file điều phối và các thư mục theo vai trò dưới
 | Bản sao lưu | `_backup/` | Gitignore. [references/backup.md](references/backup.md) |
 | File tạm | `.sandbox/` | Gitignore, dọn khi xong việc |
 
-Ngoài ra chỉ có `CLAUDE.md`, `README.md`, `LICENSE`, `.gitignore`, `.gitattributes`, thư mục cấu hình công cụ (`.git/`, `.claude/`, `.agents/`, `.vscode/`, `.idea/`), và ở mức chuyên nghiệp `CHANGELOG.md`, `.github/`, `.githooks/`; `CONTRIBUTING.md`, `SECURITY.md`, `CODEOWNERS` khi repo công khai hoặc có nhóm. Mọi mục ở gốc trừ `.git/`, `.gitignore`, `.gitattributes`, `.claude/`, `.agents/`, `.vscode/`, `.idea/`, `.sefx-layout/`, `_backup/`, `.sandbox/` phải có trong sơ đồ. Ảnh, ghi chú, bản xuất, file nháp không nằm rời ở gốc. Thư mục bản build khai trong sơ đồ và gitignore.
+Ngoài ra chỉ có `CLAUDE.md`, `README.md`, `LICENSE`, `.gitignore`, `.gitattributes`, thư mục cấu hình công cụ (`.git/`, `.claude/`, `.agents/`, `.studio/`, `.vscode/`, `.idea/`), và ở mức chuyên nghiệp `CHANGELOG.md`, `.github/`, `.githooks/`; `CONTRIBUTING.md`, `SECURITY.md`, `CODEOWNERS` khi repo công khai hoặc có nhóm. Mọi mục ở gốc trừ `.git/`, `.gitignore`, `.gitattributes`, `.claude/`, `.agents/`, `.studio/`, `.vscode/`, `.idea/`, `.sefx-layout/`, `_backup/`, `.sandbox/` phải có trong sơ đồ. Ảnh, ghi chú, bản xuất, file nháp không nằm rời ở gốc. Thư mục bản build khai trong sơ đồ và gitignore.
 
 Cấp gốc chia theo thẩm quyền (`design/` phải theo, `refs/` không bắt buộc); bên trong `design/` chia theo chủ đề. Cốt truyện và nhân vật đã chốt là luật như gameplay, nên nằm trong `design/`. Tên thư mục không có dấu cách và nói vai trò: không tạo `misc/`, `temp/`, `old/`, `new/`, `utils2/`.
 
@@ -134,7 +134,7 @@ Chạm "Báo": được sửa tiếp, nêu trong câu trả lời và đề xu�
 - Tách theo chủ đề hoặc trách nhiệm, mỗi phần một file, thêm một dòng chỉ mục cho từng phần. Không nén chữ, viết tắt hay bỏ ý để lọt ngưỡng.
 - Tài liệu dạng sổ (quyết định, câu hỏi mở): tách theo khối có mã, chỉ mục giữ bảng "mã → file".
 - Danh mục thực thể (nhân vật, quái, vật phẩm, màn, trang, endpoint): mỗi loại một file gồm bảng tổng và mỗi thực thể một mục `###`. Thực thể nào riêng nó dài trên 100 dòng mới tách thành `<loại>/<tên>.md`.
-- `PLAN.md`: phần đã xong chuyển nguyên văn sang `refs/plan-archive/<YYYY-MM>.md`, `PLAN.md` giữ phần đang mở và một dòng trỏ tới lưu trữ.
+- `PLAN.md` và file trong `plans/`: phần đã xong chuyển nguyên văn sang `refs/plan-archive/<YYYY-MM>.md`, file kế hoạch giữ phần đang mở và một dòng trỏ tới lưu trữ.
 - Mã nguồn: tách theo trách nhiệm, giữ giao diện công khai, chuyển test theo, chạy lại build và test.
 
 Chống tách vụn: không tạo file phần dưới 100 dòng trừ khi nó là một trách nhiệm riêng; một thư mục không quá 20 file trực tiếp, trừ thư mục tài sản và dữ liệu; ngoài thư mục mã nguồn, thư mục lồng không quá 4 cấp tính từ gốc (bên trong mã nguồn theo engine). Một việc bình thường phải mở hơn 3 file ngoài file đang sửa là dấu hiệu tách quá vụn: đề xuất gộp hoặc thêm chỉ mục.

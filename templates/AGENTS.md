@@ -43,10 +43,11 @@ Mức chuyên nghiệp: xóa mục này, sơ đồ nằm ở `PROJECT_MAP.md`. G
 ├── AGENTS.md          # File này
 ├── README.md
 ├── PLAN.md            # Khi việc nhiều bước
+├── plans/             # Khi PLAN.md tách theo task lớn
 ├── <src>/             # Mã nguồn, tự đủ. Profile: <profile>. Bố cục theo: <engine/framework>. Tên: <quy ước>
 │   ├── <thư mục>/
 │   └── tests/
-├── design/            # Khi có quyết định thiết kế; chỉ mục design/README.md, sổ design/open.md
+├── design/            # Khi có quyết định thiết kế; chỉ mục design/README.md, sổ design/open.md, spec theo tính năng ở design/specs/
 └── refs/              # Khi có tài liệu tham khảo
 ```
 

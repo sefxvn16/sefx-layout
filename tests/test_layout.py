@@ -94,6 +94,7 @@ class MapTests(Project):
         self.write(".agents/hooks.json", "{}\n")
         self.write(".agents/skills/demo/SKILL.md", "---\nname: demo\n---\n")
         self.write(".claude/settings.json", "{}\n")
+        self.write(".studio/project.json", "{}\n")
         self.assertEqual(self.errors("map"), [])
 
 
