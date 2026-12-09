@@ -79,11 +79,13 @@ class SkillTests(Project):
             self.assertTrue(line3 and "helper" in line3[0] and "market" in line3[0])
             self.assertFalse(any("demo-skill" in w or "reviewer" in w for w in warns))
             self.write("SOURCES.md", "# Sources\n- [S1] other-tool (repo acme/tools)\n"
-                       "- [S2] helper: skills/helper/SKILL.md\n")
+                       "- [S2] helper: [skill](https://x.test/helper/blob/main/SKILL.md)\n"
+                       "- [S3] layout `skills/<name>/SKILL.md` (plain path, allowed)\n")
             warns = self.kinds(skill_check.run(self.root, [lib]).warnings)
             self.assertFalse(any("[skill-xref] SOURCES.md" in w for w in warns))
             self.assertTrue(any("[skill-source] SOURCES.md:3" in w for w in warns))
             self.assertFalse(any("[skill-source] SOURCES.md:2" in w for w in warns))
+            self.assertFalse(any("[skill-source] SOURCES.md:4" in w for w in warns))
         finally:
             shutil.rmtree(lib, ignore_errors=True)
 
@@ -96,6 +98,12 @@ class SkillTests(Project):
         self.assertTrue(any("[skill-depth]" in w for w in warns))
         self.write("references/a.md", TOC + "line\n" * 120)
         self.assertFalse(any("[skill-toc]" in w for w in self.kinds(self.check().warnings)))
+
+    def test_sources_file_is_exempt_from_toc(self):
+        self.write("SKILL.md", SKILL)
+        self.write("references/a.md", "# A\n")
+        self.write("references/SOURCES.md", "# S\n" + "line\n" * 300)
+        self.assertEqual(self.check().warnings, [])
 
     def test_toc_and_depth_only_apply_to_references(self):
         self.write("SKILL.md", SKILL)

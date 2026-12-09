@@ -85,7 +85,7 @@ Ngoài ra chỉ có `CLAUDE.md`, `README.md`, `LICENSE`, `.gitignore`, `.gitattr
 
 Cấp gốc chia theo thẩm quyền (`design/` phải theo, `refs/` không bắt buộc); bên trong `design/` chia theo chủ đề. Cốt truyện và nhân vật đã chốt là luật như gameplay, nên nằm trong `design/`. Tên thư mục không có dấu cách và nói vai trò: không tạo `misc/`, `temp/`, `old/`, `new/`, `utils2/`.
 
-`CLAUDE.md` ở gốc chỉ có một dòng `@AGENTS.md`: Claude Code chỉ tự đọc `AGENTS.md` khi không có `CLAUDE.md` ở thư mục làm việc hoặc thư mục cha, nên import giữ một nguồn luật cho mọi công cụ.
+`CLAUDE.md` ở gốc chỉ có một dòng `@AGENTS.md`, để mọi công cụ dùng chung một nguồn luật [S1].
 
 ## Sơ đồ và danh mục đóng
 
@@ -121,7 +121,7 @@ Thư mục mã nguồn tự đủ: copy nó sang máy khác là build, chạy, t
 
 ## Ngưỡng
 
-Đo ký tự, không đo byte: dùng script, hoặc `LC_ALL=C.UTF-8 wc -m <file>` (`wc -m` không có locale UTF-8 trả số byte). Với cửa sổ ngữ cảnh 200K, Claude Code chỉ nạp 40.000 ký tự đầu của CLAUDE.md thư mục con và file rules; công cụ Read trả tối đa 25.000 token mỗi lần.
+Đo ký tự, không đo byte: dùng script, hoặc `LC_ALL=C.UTF-8 wc -m <file>` (`wc -m` không có locale UTF-8 trả số byte). Căn cứ: [S1], [S3], [S4]; mã `[Sn]` tra trong `SOURCES.md`, không cần đọc khi làm việc.
 
 | Loại file | Báo khi | Cứng |
 | --- | --- | --- |
@@ -129,9 +129,9 @@ Thư mục mã nguồn tự đủ: copy nó sang máy khác là build, chạy, t
 | Chỉ mục: `PROJECT_MAP.md`, `README.md` | — | 300 dòng, 40.000 ký tự |
 | Tài liệu đọc khi cần, file rules, CLAUDE.md thư mục con, `PLAN.md` | 32.000 ký tự | 40.000 ký tự |
 | Mã nguồn viết tay, kể cả test | 400 dòng | 600 dòng |
-| File trong repo | 50 MB | 100 MB nếu không qua Git LFS (GitHub chặn) |
+| File trong repo | 50 MB | 100 MB nếu không qua Git LFS |
 
-Miễn ngưỡng dòng và ký tự: file sinh tự động (5 dòng đầu có `@generated`, `auto-generated` hoặc `DO NOT EDIT`), lockfile, vendor, dữ liệu JSON/CSV, notebook. Tài liệu trong `refs/` chỉ báo khi quá 40.000 ký tự. Với các file này, đọc bằng `grep`, `jq` hoặc theo đoạn.
+Miễn ngưỡng dòng và ký tự: file sinh tự động (5 dòng đầu có `@generated`, `auto-generated` hoặc `DO NOT EDIT`), lockfile, vendor, dữ liệu JSON/CSV, notebook, `SOURCES.md`. Tài liệu trong `refs/` chỉ báo khi quá 40.000 ký tự. Với các file này, đọc bằng `grep`, `jq` hoặc theo đoạn.
 
 Chạm "Báo": được sửa tiếp, nêu trong câu trả lời và đề xuất cách tách. Sắp vượt "Cứng": theo Quy tắc cứng.
 

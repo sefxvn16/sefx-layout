@@ -27,7 +27,8 @@ PRIVATE_PATH = re.compile(r"\b[A-Za-z]:[\\/](?:Users[\\/](?![.<])[\w-][\w.-]*|My
                           r"|/(?:Users|home)/(?![.<])[\w-][\w.-]*/")
 PLUGIN_ROOT_REF = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\s\"']+)")
 SOURCES_NAME = "sources.md"
-FILE_REF = re.compile(r"[\w.~-]*/[\w./-]*\.(?:md|py|mjs|js|ts|json|ya?ml|txt|gd|cs)\b")
+_FILE_EXT = r"\.(?:md|py|mjs|js|ts|json|ya?ml|txt|gd|cs)\b"
+FILE_REF = re.compile(rf"\]\([^)\s]+{_FILE_EXT}[^)]*\)|https?://\S+{_FILE_EXT}")  # links to a file, not plain names
 HARD_RULES = re.compile(r"^(#{1,6})\s*(?:quy tắc cứng|hard rules)\b", re.I | re.M)
 
 
@@ -172,7 +173,7 @@ def check_skill(root: Path, sk: Path, rep: Report) -> None:
             rep.warn("skill-dup", rel(root, p), "translation inside the skill folder; move it outside")
     named = {(d / m).resolve() for m in MD_PATH.findall(text)}
     for p in sorted((d / "references").rglob("*.md")):
-        if any(part in SKIP | JUNK_DIRS for part in p.relative_to(d).parts):
+        if any(part in SKIP | JUNK_DIRS for part in p.relative_to(d).parts) or p.name.lower() == SOURCES_NAME:
             continue
         t = read_text(p) or ""
         if len(t.splitlines()) > TOC_LINES and not has_toc(t):

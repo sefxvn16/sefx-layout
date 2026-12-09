@@ -152,6 +152,13 @@ class FileTests(Project):
         self.assertTrue(any("AGENTS.md" in e for e in errs))
         self.assertTrue(any("mid.py" in w for w in self.warnings("size")))
 
+    def test_sources_file_exempt_from_size(self):
+        self.base()
+        self.write("design/SOURCES.md", "x" * 45_000 + "\n")
+        self.write("design/README.md", "# D\n\n- [open](open.md)\n- [core](gameplay/core.md)\n- [s](SOURCES.md)\n")
+        self.assertFalse(any("SOURCES.md" in e for e in self.errors("size")))
+        self.assertFalse(any("SOURCES.md" in w for w in self.warnings("size")))
+
     def test_large_file_thresholds(self):
         self.base()
         self.write("app/src/blob.bin", "x" * 50_000)

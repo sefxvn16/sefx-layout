@@ -77,6 +77,7 @@ Nâng cấp từ bản 1.x: xem mục "Áp skill lần đầu" trong [references
 ```
 sefx-layout/
 ├── SKILL.md                 # Lõi: mức, profile, cấu trúc gốc, sơ đồ, ngưỡng
+├── SOURCES.md               # Nguồn và thông số dẫn bằng mã [Sn]; miễn ngưỡng
 ├── references/
 │   ├── open-ledger.md       # Sổ giả định
 │   ├── i18n.md              # Đa ngôn ngữ
@@ -94,12 +95,7 @@ sefx-layout/
 
 ## Căn cứ của các ngưỡng
 
-- [Tài liệu Claude Code về memory](https://code.claude.com/docs/en/memory): CLAUDE.md nên dưới 200 dòng; với cửa sổ 200K, CLAUDE.md thư mục con và file rules chỉ được nạp 40.000 ký tự đầu; `AGENTS.md` chỉ được tự đọc khi không có `CLAUDE.md`.
-- [Tài liệu Claude Code về hook](https://code.claude.com/docs/en/hooks): `PreToolUse` và `Stop` chặn bằng mã thoát 2; `stop_hook_active` để tránh lặp.
-- [Tài liệu Claude Code về công cụ](https://code.claude.com/docs/en/tools-reference): mỗi lần đọc tối đa 25.000 token.
-- GitHub cảnh báo file trên 50 MB và chặn file trên 100 MB.
-- Skill và plugin: [Skills](https://code.claude.com/docs/en/skills), [Agent Skills best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices), [Plugins reference](https://code.claude.com/docs/en/plugins-reference); chi tiết trong [references/skill-plugin.md](references/skill-plugin.md).
-- Cách đặt ngưỡng và kiểm bằng máy tham khảo từ [rinde/bevy_stagecraft](https://github.com/rinde/bevy_stagecraft), [near/mpc](https://github.com/near/mpc), [generalbots/generalbots](https://github.com/generalbots/generalbots), [gke-labs/kube-agents](https://github.com/gke-labs/kube-agents), [ostendorf-cloud/workflows](https://github.com/ostendorf-cloud/workflows).
+Mọi nguồn, thông số và trích dẫn nằm trong [SOURCES.md](SOURCES.md); SKILL.md và `references/` dẫn bằng mã `[Sn]`.
 
 Ngưỡng tính theo ký tự, không theo byte, vì chữ tiếng Việt có dấu chiếm 2–3 byte. Đo tay bằng `LC_ALL=C.UTF-8 wc -m <file>`: không có locale UTF-8 (mặc định của Git Bash trên Windows), `wc -m` trả số byte.
 

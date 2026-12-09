@@ -14,7 +14,7 @@ Lõi của skill (`SKILL.md`, `AGENTS.md`, `PROJECT_MAP.md`, `check_layout.py`, 
 
 ## Claude Code
 
-- **Khai báo luật:** tạo `CLAUDE.md` một dòng `@AGENTS.md` ở gốc dự án. Claude Code chỉ tự đọc `AGENTS.md` khi không có `CLAUDE.md` ở thư mục làm việc hoặc thư mục cha, nên import giữ một nguồn luật duy nhất.
+- **Khai báo luật:** tạo `CLAUDE.md` một dòng `@AGENTS.md` ở gốc dự án, để giữ một nguồn luật duy nhất [S1].
 - **Cài hook:** gộp khóa `hooks` từ `templates/claude-settings.json` vào `.claude/settings.json`:
   - `PreToolUse` (matcher `Write`): chạy `hook.py pre`, đọc `tool_input.file_path`. Chặn tạo file mới ở thư mục hoặc file gốc chưa khai; sửa file có sẵn, file trong `_backup/`, `.sandbox/`, `.claude/`, `.agents/`, `.studio/`, vendor và bên trong prototype không bị chặn.
   - `Stop`: chạy `hook.py stop`, chặn bằng mã thoát 2 + thông báo trên `stderr` khi còn lỗi ngoài baseline. Lần dừng thứ hai liên tiếp (`stop_hook_active`) luôn được cho qua để tránh lặp.
