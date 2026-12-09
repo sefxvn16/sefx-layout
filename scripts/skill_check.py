@@ -26,6 +26,8 @@ TOC_HEAD = re.compile(r"^#*\s*(mục lục|contents|table of contents)|^mục l�
 PRIVATE_PATH = re.compile(r"\b[A-Za-z]:[\\/](?:Users[\\/](?![.<])[\w-][\w.-]*|My Drive)"
                           r"|/(?:Users|home)/(?![.<])[\w-][\w.-]*/")
 PLUGIN_ROOT_REF = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\s\"']+)")
+SOURCES_NAME = "sources.md"
+FILE_REF = re.compile(r"[\w.~-]*/[\w./-]*\.(?:md|py|mjs|js|ts|json|ya?ml|txt|gd|cs)\b")
 HARD_RULES = re.compile(r"^(#{1,6})\s*(?:quy tắc cứng|hard rules)\b", re.I | re.M)
 
 
@@ -125,10 +127,17 @@ def name_pattern(name: str) -> re.Pattern:
 
 
 def check_xref(root: Path, others: set[str], rep: Report) -> None:
+    """Other names may appear only in the sources file, and there by name, not as a path to a file."""
     pats = {n: name_pattern(n) for n in sorted(others)}
     for p in files(root):
         if (p.is_dir() or p.suffix not in TEXT_EXT
                 or any(x in JUNK_DIRS for x in p.relative_to(root).parts)):
+            continue
+        if p.name.lower() == SOURCES_NAME:
+            for i, ln in enumerate((read_text(p) or "").splitlines(), 1):
+                m = FILE_REF.search(ln)
+                if m:
+                    rep.warn("skill-source", f"{rel(root, p)}:{i}", f"cite the source by name, not a file: {m.group(0)}")
             continue
         for i, ln in enumerate((read_text(p) or "").splitlines(), 1):
             hit = [n for n, pat in pats.items() if pat.search(ln)]

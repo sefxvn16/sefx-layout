@@ -78,6 +78,12 @@ class SkillTests(Project):
             self.assertTrue(line2 and "other-tool" in line2[0] and "human" not in line2[0])
             self.assertTrue(line3 and "helper" in line3[0] and "market" in line3[0])
             self.assertFalse(any("demo-skill" in w or "reviewer" in w for w in warns))
+            self.write("SOURCES.md", "# Sources\n- [S1] other-tool (repo acme/tools)\n"
+                       "- [S2] helper: skills/helper/SKILL.md\n")
+            warns = self.kinds(skill_check.run(self.root, [lib]).warnings)
+            self.assertFalse(any("[skill-xref] SOURCES.md" in w for w in warns))
+            self.assertTrue(any("[skill-source] SOURCES.md:3" in w for w in warns))
+            self.assertFalse(any("[skill-source] SOURCES.md:2" in w for w in warns))
         finally:
             shutil.rmtree(lib, ignore_errors=True)
 

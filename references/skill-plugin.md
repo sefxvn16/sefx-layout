@@ -69,6 +69,7 @@ Quy ước (không có nguồn chính thức): dòng dài trên 400 ký tự th�
 Quy ước khi skill/plugin được phát hành cho người khác:
 
 - Không yêu cầu cài skill/plugin khác và không nhắc tên skill/plugin khác, trừ tính năng có sẵn của Claude Code hoặc Claude. Cần quy tắc nào thì viết thẳng quy tắc đó vào skill.
+- Nguồn tham khảo (kể cả skill/plugin của người khác) chỉ ghi trong `SOURCES.md`, mỗi nguồn một mã (`[S1]`) và tên; không link hay ghi đường dẫn tới file bên trong nguồn đó. File khác cần dẫn nguồn thì ghi mã, không ghi tên.
 - Không trỏ tới cấu hình riêng của người viết (CLAUDE.md, mục "§3" của file cá nhân, memory).
 - Không chứa đường dẫn máy riêng (`C:\Users\...`, ổ đĩa, thư mục đồng bộ). Đường dẫn cài chuẩn (`~/.claude/skills/<tên>`) trong README thì được.
 - Script chỉ dùng thư viện chuẩn hoặc khai dependency trong README; plugin gọi script qua `${CLAUDE_PLUGIN_ROOT}` [N3].
@@ -83,7 +84,7 @@ Không nằm trong thư mục skill/plugin, hoặc phải được gitignore: `_
 python scripts/check_layout.py <thư mục skill hoặc plugin> --skill --names-from <thư mục chứa các skill/plugin khác> [--mode fail]
 ```
 
-`--names-from` (lặp được) lấy tên từ mọi `SKILL.md`, `plugin.json`, `marketplace.json` trong thư mục đó, bỏ tên của chính skill/plugin đang kiểm (kể cả agent, command và marketplace ở thư mục cha), rồi tìm trong mọi file văn bản. Tên có gạch nối khớp như một từ; tên một từ chỉ khớp khi viết "skill tên", "plugin tên", `tên@x`, `x@tên` hoặc `tên:x`, để từ thường và lệnh ("human", `start`) không bị báo. Tên skill bên thứ ba ghi làm nguồn trích dẫn cũng bị báo: giữ thì ghi nguồn bằng URL repo thay cho tên skill.
+`--names-from` (lặp được) lấy tên từ mọi `SKILL.md`, `plugin.json`, `marketplace.json` trong thư mục đó, bỏ tên của chính skill/plugin đang kiểm (kể cả agent, command và marketplace ở thư mục cha), rồi tìm trong mọi file văn bản. Tên có gạch nối khớp như một từ; tên một từ chỉ khớp khi viết "skill tên", "plugin tên", `tên@x`, `x@tên` hoặc `tên:x`, để từ thường và lệnh ("human", `start`) không bị báo. `SOURCES.md` được nhắc tên nguồn; ở mọi file khác, tên nguồn bị báo và thay bằng mã nguồn.
 
 | Mã | Kiểm | Mức |
 | --- | --- | --- |
@@ -93,7 +94,8 @@ python scripts/check_layout.py <thư mục skill hoặc plugin> --skill --names-
 | `skill-toc`, `skill-depth` | Reference trên 100 dòng thiếu mục lục; reference trỏ tới file SKILL.md không nhắc | Cảnh báo |
 | `skill-junk` | `_backup/`, `.sandbox/`, `__pycache__/` trong thư mục (đã gitignore thì chỉ cảnh báo) | Lỗi |
 | `skill-json`, `skill-hook` | JSON manifest/hook hỏng; script mà `hooks.json` gọi qua `${CLAUDE_PLUGIN_ROOT}` không tồn tại | Lỗi |
-| `skill-xref` | Nhắc tên skill/plugin khác (cần `--names-from`) | Cảnh báo |
+| `skill-xref` | Nhắc tên skill/plugin khác ngoài `SOURCES.md` (cần `--names-from`) | Cảnh báo |
+| `skill-source` | `SOURCES.md` ghi đường dẫn tới file thay vì tên nguồn (cần `--names-from`) | Cảnh báo |
 | `skill-path` | Đường dẫn máy riêng | Cảnh báo |
 | `size` | Code viết tay quá 400/600 dòng | Cảnh báo/Lỗi |
 
