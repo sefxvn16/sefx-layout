@@ -13,7 +13,7 @@ Usage:
                          [--design DIR] [--refs DIR] [--base-lang en]
                          [--mode warn|fail] [--new-only] [--write-baseline]
                          [--backup-days 30] [--allow FILE] [--config FILE]
-  python check_layout.py <skill or plugin folder> --skill [--mode fail]
+  python check_layout.py <skill or plugin folder> --skill [--names-from DIR] [--mode fail]
 """
 
 from __future__ import annotations
@@ -162,6 +162,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--backup-days", type=int)
     ap.add_argument("--allow", help="file of glob patterns (relative to root) to skip")
     ap.add_argument("--skill", action="store_true", help="root is a Claude skill or plugin folder")
+    ap.add_argument("--names-from", action="append", default=[],
+                    help="with --skill: folder of other skills/plugins whose names must not appear")
     ap.add_argument("--version", action="version", version=f"sefx-layout {VERSION}")
     return ap.parse_args(argv)
 
@@ -175,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {root} is not a folder", file=sys.stderr)
         return 2
     if a.skill:
-        rep = skill_check.run(root)
+        rep = skill_check.run(root, [Path(x).resolve() for x in a.names_from])
         print_report(rep)
         return 1 if a.mode == "fail" and rep.errors else 0
     try:

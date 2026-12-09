@@ -20,6 +20,12 @@ Mục tiêu: AI mở một file chỉ mục nhỏ, biết ngay file nào cần �
 | Rà soát dự án đang có, áp skill lần đầu, nâng mức | [references/existing-project.md](references/existing-project.md) |
 | Dựng, rà soát hoặc đóng gói thư mục skill/plugin Claude (thay cho Bước 1–2) | [references/skill-plugin.md](references/skill-plugin.md) |
 
+## Quy tắc cứng
+
+- Thư mục mới hoặc file mới ở gốc: đề xuất vị trí kèm lý do, chờ duyệt, cập nhật sơ đồ, rồi mới tạo. Người dùng đã nêu đích danh tên và vị trí thì coi là đã duyệt.
+- Rà soát: không tự di chuyển, đổi tên hay tách file. Thấy file nằm sai chỗ: báo, không tự dọn.
+- Sắp vượt ngưỡng "Cứng": dừng thêm nội dung, đề xuất cách tách (tên file mới, phần nào chuyển), chờ duyệt, tách và cập nhật chỉ mục cùng sơ đồ, rồi mới thêm.
+
 ## Bước 1: mức dự án
 
 Mức lấy từ `PLAN.md` hoặc hướng dẫn dự án. Chưa ghi: AI đề xuất mức kèm lý do, người dùng chốt, ghi vào `.sefx-layout/config.json` (`tier`) và hướng dẫn dự án.
@@ -54,8 +60,8 @@ Dự án kết hợp (game + server, app + API): mỗi thư mục mã nguồn m�
 ## Chế độ
 
 - **Dựng mới:** chốt mức và profile, làm theo mục "Dựng mới" ở [references/enforcement.md](references/enforcement.md): copy template, tạo `CLAUDE.md` một dòng `@AGENTS.md` (nếu dùng Claude Code), điền sơ đồ, copy `scripts/` vào `.sefx-layout/scripts/`, cài hook theo [references/agents.md](references/agents.md). Trình người dùng duyệt sơ đồ trước khi tạo thư mục.
-- **Làm việc hằng ngày:** tạo file mới trong thư mục đã khai: tự tạo đúng quy ước tên, báo cuối lượt. Thư mục mới hoặc file mới ở gốc: đề xuất vị trí kèm lý do, chờ duyệt, cập nhật sơ đồ, rồi mới tạo. Người dùng đã nêu đích danh tên và vị trí thì coi là đã duyệt. Trước khi thêm nội dung vào một file, xem nó có sắp vượt ngưỡng không.
-- **Rà soát:** chạy script, báo cáo theo [references/existing-project.md](references/existing-project.md). Không tự di chuyển, đổi tên hay tách file.
+- **Làm việc hằng ngày:** tạo file mới trong thư mục đã khai: tự tạo đúng quy ước tên, báo cuối lượt. Thư mục mới hoặc file mới ở gốc: theo Quy tắc cứng. Trước khi thêm nội dung vào một file, xem nó có sắp vượt ngưỡng không.
+- **Rà soát:** chạy script, báo cáo theo [references/existing-project.md](references/existing-project.md), theo Quy tắc cứng.
 
 ## Cấu trúc gốc
 
@@ -88,7 +94,6 @@ Cấp gốc chia theo thẩm quyền (`design/` phải theo, `refs/` không bắ
 - Ghi `(mở)` trong chú thích của một thư mục để bên trong nó không bị kiểm: thư mục engine sinh hoặc quản lý (route của Next.js, `Assets/` của Unity), thư mục tài sản, `prototypes/`. Thư mục vendor và bên trong `prototypes/<tên>/` luôn tự do.
 - `<tên>` trong sơ đồ là mẫu, khớp mọi tên (`maps/<map_id>.json`, `prototypes/<tên>/`).
 - Chỉ ghi thứ ít đổi: vai trò thư mục, ranh giới, chiều phụ thuộc, điều cấm. Không ghi tiến độ, trạng thái "xong", lịch sử thay đổi.
-- Thấy file nằm sai chỗ: báo, không tự dọn.
 
 ## Chỉ mục "Đọc khi nào"
 
@@ -128,7 +133,7 @@ Thư mục mã nguồn tự đủ: copy nó sang máy khác là build, chạy, t
 
 Miễn ngưỡng dòng và ký tự: file sinh tự động (5 dòng đầu có `@generated`, `auto-generated` hoặc `DO NOT EDIT`), lockfile, vendor, dữ liệu JSON/CSV, notebook. Tài liệu trong `refs/` chỉ báo khi quá 40.000 ký tự. Với các file này, đọc bằng `grep`, `jq` hoặc theo đoạn.
 
-Chạm "Báo": được sửa tiếp, nêu trong câu trả lời và đề xuất cách tách. Sắp vượt "Cứng": dừng thêm nội dung, đề xuất cách tách (tên file mới, phần nào chuyển), chờ duyệt, tách và cập nhật chỉ mục cùng sơ đồ, rồi mới thêm.
+Chạm "Báo": được sửa tiếp, nêu trong câu trả lời và đề xuất cách tách. Sắp vượt "Cứng": theo Quy tắc cứng.
 
 ## Tách file
 

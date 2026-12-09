@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import unittest
 
 from helpers import Project  # noqa: I001  (sets sys.path for the imports below)
@@ -45,6 +46,40 @@ class SkillTests(Project):
     def test_long_skill_warns_about_compaction(self):
         self.write("SKILL.md", SKILL + "y" * 13_000 + "\n")
         self.assertTrue(any("[skill-early]" in w for w in self.kinds(self.check().warnings)))
+
+    def test_hard_rules_section_position(self):
+        rules = "## Quy tắc cứng\n\n- never X\n\n## Quy trình\n\n"
+        self.write("references/a.md", "# A\n")
+        self.write("SKILL.md", SKILL + rules + "y" * 13_000 + "\n")
+        self.assertFalse(any("[skill-early]" in w for w in self.kinds(self.check().warnings)))
+        self.write("SKILL.md", SKILL + "y" * 13_000 + "\n" + rules)
+        warns = self.kinds(self.check().warnings)
+        self.assertTrue(any("[skill-early]" in w and "ends at char" in w for w in warns))
+        self.assertEqual(skill_check.hard_rules_end("# T\n## Hard rules\n- a\n### sub\n- b\n## Next\n"),
+                         len("# T\n## Hard rules\n- a\n### sub\n- b\n"))
+
+    def test_names_from_flags_other_skills_only(self):
+        self.write("SKILL.md", SKILL)
+        self.write("references/a.md", "# A\nUse other-tool first. A human reads it, runs `human`.\n"
+                   "Run skill helper then x@market.\n")
+        self.write("agents/reviewer.md", "---\nname: reviewer\n---\nx\n")
+        self.write("references/b.md", "# B\nAsk the plugin reviewer.\n")
+        lib = self.root.parent / (self.root.name + "-lib")
+        try:
+            for n in ("other-tool", "helper", "human", "demo-skill", "reviewer"):
+                (lib / n).mkdir(parents=True, exist_ok=True)
+                (lib / n / "SKILL.md").write_text(f"---\nname: {n}\ndescription: d\n---\n", encoding="utf-8")
+            (lib / "mk" / ".claude-plugin").mkdir(parents=True)
+            (lib / "mk" / ".claude-plugin" / "marketplace.json").write_text(
+                json.dumps({"name": "market", "plugins": [{"name": "x"}]}), encoding="utf-8")
+            warns = self.kinds(skill_check.run(self.root, [lib]).warnings)
+            line2 = [w for w in warns if "references/a.md:2" in w]
+            line3 = [w for w in warns if "references/a.md:3" in w]
+            self.assertTrue(line2 and "other-tool" in line2[0] and "human" not in line2[0])
+            self.assertTrue(line3 and "helper" in line3[0] and "market" in line3[0])
+            self.assertFalse(any("demo-skill" in w or "reviewer" in w for w in warns))
+        finally:
+            shutil.rmtree(lib, ignore_errors=True)
 
     def test_reference_toc_and_depth(self):
         self.write("SKILL.md", SKILL)

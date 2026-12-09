@@ -55,10 +55,12 @@ Plugin:
 Skill đã gọi nằm lại trong hội thoại và không được đọc lại ở lượt sau; khi nén ngữ cảnh, phần sau 5.000 token đầu bị bỏ [N1]. Vì vậy:
 
 1. Mục tiêu một câu.
-2. Quy tắc cứng: điều cấm, điểm dừng chờ duyệt, giới hạn vòng sửa, việc không hoàn tác.
+2. Mục `## Quy tắc cứng` (hoặc `## Hard rules`): điều cấm, điểm dừng chờ duyệt, giới hạn vòng sửa, việc không hoàn tác. Mọi quy tắc mà mất đi thì gây hại nằm trong mục này, không rải ở các mục sau; mục sau cần nhắc thì trỏ về.
 3. Bảng "Đọc khi nào": tình huống cụ thể → file trong `references/`.
 4. Quy trình theo bước.
 5. Chi tiết dài (bảng tra, ví dụ, mẫu): chuyển sang `references/`.
+
+Mục quy tắc cứng phải kết thúc trước ký tự 12.500; script đo vị trí kết thúc (tiêu đề cùng cấp hoặc cao hơn kế tiếp). SKILL.md ngắn hơn 12.500 ký tự thì không bắt buộc có mục này. Mục quá dài: giữ ở đây câu quy tắc, chuyển lý do và ví dụ sang `references/`.
 
 Quy ước (không có nguồn chính thức): dòng dài trên 400 ký tự thì tách thành gạch đầu dòng con, giữ nguyên chữ. Dòng quá dài khó tìm chuỗi duy nhất khi sửa và khó đọc lướt.
 
@@ -78,15 +80,26 @@ Không nằm trong thư mục skill/plugin, hoặc phải được gitignore: `_
 ## Kiểm
 
 ```
-python scripts/check_layout.py <thư mục skill hoặc plugin> --skill [--mode fail]
+python scripts/check_layout.py <thư mục skill hoặc plugin> --skill --names-from <thư mục chứa các skill/plugin khác> [--mode fail]
 ```
 
-Script kiểm: `name`, độ dài `description`, số dòng và số ký tự `SKILL.md`, bản dịch nằm trong thư mục skill, reference trên 100 dòng thiếu mục lục, reference trỏ tới file mà SKILL.md không trỏ, thư mục rác trong gói, JSON của manifest và hook, script mà `hooks.json` gọi có tồn tại, đường dẫn máy riêng, kích thước code.
+`--names-from` (lặp được) lấy tên từ mọi `SKILL.md`, `plugin.json`, `marketplace.json` trong thư mục đó, bỏ tên của chính skill/plugin đang kiểm (kể cả agent, command và marketplace ở thư mục cha), rồi tìm trong mọi file văn bản. Tên có gạch nối khớp như một từ; tên một từ chỉ khớp khi viết "skill tên", "plugin tên", `tên@x`, `x@tên` hoặc `tên:x`, để từ thường và lệnh ("human", `start`) không bị báo. Tên skill bên thứ ba ghi làm nguồn trích dẫn cũng bị báo: giữ thì ghi nguồn bằng URL repo thay cho tên skill.
+
+| Mã | Kiểm | Mức |
+| --- | --- | --- |
+| `skill-name`, `skill-desc`, `skill-size` | `name`, độ dài `description`, số dòng `SKILL.md` | Lỗi |
+| `skill-early` | Mục quy tắc cứng kết thúc sau ký tự 12.500, hoặc SKILL.md dài hơn mốc mà không có mục này | Cảnh báo |
+| `skill-dup` | Bản dịch `SKILL.*.md` nằm trong thư mục skill | Cảnh báo |
+| `skill-toc`, `skill-depth` | Reference trên 100 dòng thiếu mục lục; reference trỏ tới file SKILL.md không nhắc | Cảnh báo |
+| `skill-junk` | `_backup/`, `.sandbox/`, `__pycache__/` trong thư mục (đã gitignore thì chỉ cảnh báo) | Lỗi |
+| `skill-json`, `skill-hook` | JSON manifest/hook hỏng; script mà `hooks.json` gọi qua `${CLAUDE_PLUGIN_ROOT}` không tồn tại | Lỗi |
+| `skill-xref` | Nhắc tên skill/plugin khác (cần `--names-from`) | Cảnh báo |
+| `skill-path` | Đường dẫn máy riêng | Cảnh báo |
+| `size` | Code viết tay quá 400/600 dòng | Cảnh báo/Lỗi |
 
 Kiểm tay, script không làm được:
 
-- Tên skill/plugin khác: `grep -rnE "<tên1>|<tên2>|..." <thư mục>` với danh sách tên skill đang cài trên máy.
-- Quy tắc cứng nằm trước mốc 12.500 ký tự: tìm vị trí từng quy tắc (`grep -bo`, hoặc đếm `head -c`), so với mốc.
+- Mục quy tắc cứng có đủ quy tắc chưa: đọc lại các mục sau, tìm câu "không", "cấm", "dừng", "chờ duyệt" nằm ngoài mục này.
 - Description đủ để chọn đúng skill: thử vài câu yêu cầu nên và không nên gọi skill.
 
 ## Nguồn

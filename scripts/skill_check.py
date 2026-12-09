@@ -4,6 +4,7 @@ Thresholds and sources: references/skill-plugin.md. Standard library only."""
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -25,6 +26,7 @@ TOC_HEAD = re.compile(r"^#*\s*(mục lục|contents|table of contents)|^mục l�
 PRIVATE_PATH = re.compile(r"\b[A-Za-z]:[\\/](?:Users[\\/](?![.<])[\w-][\w.-]*|My Drive)"
                           r"|/(?:Users|home)/(?![.<])[\w-][\w.-]*/")
 PLUGIN_ROOT_REF = re.compile(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^\s\"']+)")
+HARD_RULES = re.compile(r"^(#{1,6})\s*(?:quy tắc cứng|hard rules)\b", re.I | re.M)
 
 
 def git_ignored(root: Path, path: str) -> bool:
@@ -70,6 +72,70 @@ def has_toc(text: str) -> bool:
     return any(TOC_HEAD.search(ln.strip()) for ln in head) or sum("](#" in ln for ln in head) >= 3
 
 
+def hard_rules_end(text: str) -> int | None:
+    """Char offset where the hard-rules section ends (next heading of the same or a higher level)."""
+    m = HARD_RULES.search(text)
+    if not m:
+        return None
+    level = len(m.group(1))
+    nxt = re.compile(rf"^#{{1,{level}}}\s", re.M).search(text, m.end())
+    return nxt.start() if nxt else len(text)
+
+
+def collect_names(base: Path) -> set[str]:
+    """Skill names (SKILL.md frontmatter) and plugin/marketplace names under base."""
+    names: set[str] = set()
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = [n for n in dirnames if n not in SKIP | JUNK_DIRS]
+        d = Path(dirpath)
+        if "SKILL.md" in filenames:
+            n = frontmatter(read_text(d / "SKILL.md") or "").get("name", "")
+            if n:
+                names.add(n)
+        if d.name == ".claude-plugin":
+            for f in ("plugin.json", "marketplace.json"):
+                if f in filenames:
+                    try:
+                        data = json.loads((d / f).read_text(encoding="utf-8"))
+                    except (OSError, ValueError):
+                        continue
+                    names.update(x for x in [data.get("name")] + [p.get("name") for p in data.get("plugins", [])
+                                 if isinstance(p, dict)] if isinstance(x, str) and x)
+    return names
+
+
+def own_names(root: Path) -> set[str]:
+    """Names of this skill/plugin: its skills, agents, commands and the marketplace in its parent folder."""
+    names = collect_names(root)
+    if (root.parent / ".claude-plugin").is_dir():
+        names |= collect_names(root.parent / ".claude-plugin")
+    for sub in ("agents", "commands"):
+        for p in (root / sub).glob("*.md"):
+            names |= {p.stem, frontmatter(read_text(p) or "").get("name", "")} - {""}
+    return names
+
+
+def name_pattern(name: str) -> re.Pattern:
+    """Hyphenated names match as words; one-word names only as skill name, plugin name,
+    name@x, x@name or name:x, so common words and commands (human, init, `start`) are not flagged."""
+    n = re.escape(name)
+    if "-" in name:
+        return re.compile(rf"(?<![\w-]){n}(?![\w-])")
+    return re.compile(rf"\b(?:skill|plugin)\s+`?{n}\b|(?<![\w-]){n}[@:][\w-]|[\w-]@{n}(?![\w-])", re.I)
+
+
+def check_xref(root: Path, others: set[str], rep: Report) -> None:
+    pats = {n: name_pattern(n) for n in sorted(others)}
+    for p in files(root):
+        if (p.is_dir() or p.suffix not in TEXT_EXT
+                or any(x in JUNK_DIRS for x in p.relative_to(root).parts)):
+            continue
+        for i, ln in enumerate((read_text(p) or "").splitlines(), 1):
+            hit = [n for n, pat in pats.items() if pat.search(ln)]
+            if hit:
+                rep.warn("skill-xref", f"{rel(root, p)}:{i}", f"names another skill/plugin: {', '.join(hit)}")
+
+
 def check_skill(root: Path, sk: Path, rep: Report) -> None:
     r = rel(root, sk)
     text = read_text(sk) or ""
@@ -84,9 +150,13 @@ def check_skill(root: Path, sk: Path, rep: Report) -> None:
     n_lines, n_chars = len(text.splitlines()), len(text)
     if n_lines > SKILL_MAX_LINES:
         rep.error("skill-size", r, f"{n_lines} lines > {SKILL_MAX_LINES}")
-    if n_chars > EARLY_CHARS:
-        rep.warn("skill-early", r, f"{n_chars} chars; after compaction only ~{EARLY_CHARS} chars (estimate) "
-                 "are kept: hard rules must sit before that point")
+    end = hard_rules_end(text)
+    if end is not None and end > EARLY_CHARS:
+        rep.warn("skill-early", r, f"hard-rules section ends at char {end} > {EARLY_CHARS} (estimate of what "
+                 "survives compaction): move it up or shorten it")
+    elif end is None and n_chars > EARLY_CHARS:
+        rep.warn("skill-early", r, f"{n_chars} chars and no '## Quy tắc cứng' / '## Hard rules' section: put the "
+                 f"hard rules in one such section ending before char {EARLY_CHARS}")
     d = sk.parent
     for p in d.glob("SKILL*.md"):
         if p.name != "SKILL.md":
@@ -147,7 +217,7 @@ def check_files(root: Path, rep: Report) -> None:
                 rep.warn("size", r, f"{n} lines > {CODE_WARN_LINES}")
 
 
-def run(root: Path) -> Report:
+def run(root: Path, names_from: list[Path] | None = None) -> Report:
     rep = Report()
     skills = [p for p in [root / "SKILL.md", *sorted((root / "skills").glob("*/SKILL.md"))] if p.is_file()]
     is_plugin = (root / ".claude-plugin").is_dir() or (root / "hooks" / "hooks.json").is_file()
@@ -158,6 +228,10 @@ def run(root: Path) -> Report:
         check_skill(root, sk, rep)
     check_plugin(root, rep)
     check_files(root, rep)
-    rep.notes.append("note: names of other skills/plugins and the position of hard rules are checked by hand "
-                     "(references/skill-plugin.md, section Kiểm)")
+    if names_from:
+        others = set().union(*(collect_names(b) for b in names_from)) - own_names(root)
+        check_xref(root, others, rep)
+        rep.notes.append(f"note: checked against {len(others)} other skill/plugin names")
+    else:
+        rep.notes.append("note: names of other skills/plugins not checked (use --names-from DIR)")
     return rep
